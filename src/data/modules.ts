@@ -46,6 +46,7 @@ export const modules: DocumentationModule[] = [
     { target: "KotlinAndroidApiGenerator", path: "api/kotlinandroidapigenerator", flags: ["--disable-indexing"] },
     { target: "KotlinSpringBootGenerator", path: "api/kotlinspringbootgenerator", flags: ["--disable-indexing"] },
     { target: "TypeScriptApiGenerator", path: "api/typescriptapigenerator", flags: ["--disable-indexing"] },
+    { target: "TypeScriptBackendGenerator", path: "api/typescriptbackendgenerator", flags: ["--disable-indexing"] },
     { target: "OpenApiYamlGenerator", path: "api/openapiyamlgenerator", flags: ["--disable-indexing"] },
   ] },
   { id: "roundtrip-swift", name: "RoundTrip", description: "Build HTTP requests and compose REST clients for Apple platforms.", category: "Networking", branch: "main", mode: "separate", api: [
