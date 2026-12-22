@@ -6,5 +6,8 @@ export default defineConfig({
   base: "/docs",
   outDir: "./.build/guides",
   trailingSlash: "always",
+  redirects: {
+    "/swift-snapshot-testing/api/customdump/documentation/customdump": "/docs/swift-snapshot-testing/api/moderncustomdump/documentation/moderncustomdump/",
+  },
   vite: { plugins: [tailwindcss()] },
 });

@@ -34,7 +34,8 @@ export const modules: DocumentationModule[] = [
     { target: "MocksmithTesting", path: "documentation/api/mocksmithtesting", flags: ["--disable-indexing"] },
     { target: "MocksmithXCTest", path: "documentation/api/mocksmithxctest", flags: ["--disable-indexing"] },
   ] },
-  { id: "pathways-swift", name: "Pathways", description: "Encode typed routes as URLs and decode them back into Swift values.", category: "Application foundations", branch: "main", mode: "separate", api: [
+  // Pinned: main documents Pathways 2.0.0, which is not released yet. Return to "main" with that release.
+  { id: "pathways-swift", name: "Pathways", description: "Encode typed routes as URLs and decode them back into Swift values.", category: "Application foundations", branch: "1.2.0", mode: "separate", api: [
     { target: "Pathways", path: "documentation/pathways", flags: ["--disable-indexing"] },
   ] },
   { id: "roundtrip-generator", name: "RoundTrip Generator", description: "Describe an API in Swift and generate clients, server scaffolding, and OpenAPI contracts.", category: "Code generation", branch: "main", mode: "separate", api: [
@@ -60,7 +61,7 @@ export const modules: DocumentationModule[] = [
   { id: "skein-vapor", name: "SkeinVapor", description: "Integrate Skein with Vapor applications, request scopes, and asynchronous resource cleanup.", category: "Application foundations", branch: "main", mode: "separate", api: [
     { target: "SkeinVapor", path: "api/skein-vapor", flags: [] },
   ] },
-  { id: "swift-markdown-ui", name: "MarkdownUI", description: "Render and edit Markdown in SwiftUI with composable styling.", category: "User interfaces", branch: "develop", mode: "merged", api: [
+  { id: "swift-markdown-ui", name: "MarkdownUI", description: "Render and edit Markdown in SwiftUI with composable styling.", category: "User interfaces", branch: "main", mode: "merged", api: [
     { target: "MarkdownUI", path: "documentation/markdownui", flags: ["--disable-indexing", "--warnings-as-errors"] },
     { target: "MarkdownUIEditor", path: "documentation/markdownuieditor", flags: ["--disable-indexing", "--warnings-as-errors"] },
   ] },
@@ -68,13 +69,16 @@ export const modules: DocumentationModule[] = [
     { target: "SnapshotTesting", path: "api/snapshottesting", flags: [] },
     { target: "SnapshotPreviews", path: "api/snapshotpreviews", flags: [] },
     { target: "InlineSnapshotTesting", path: "api/inlinesnapshottesting", flags: [] },
-    { target: "CustomDump", path: "api/customdump", flags: [] },
+    { target: "ModernCustomDump", path: "api/moderncustomdump", flags: [] },
+    { target: "SnapshotTestingCustomDump", path: "api/snapshottestingcustomdump", flags: [] },
   ] },
   { id: "swift-stash", name: "SwiftStash", description: "Cache values in memory and on disk with explicit eviction policies.", category: "Storage", branch: "main", mode: "separate", api: [
     { target: "SwiftStash", path: "api", flags: ["--disable-indexing"] },
+    { target: "SwiftStashNetworkTime", path: "api/swiftstashnetworktime", flags: ["--disable-indexing"] },
   ] },
   { id: "taskloom-swift", name: "TaskLoom", description: "Compose asynchronous operations with cancellation, retries, and timeouts.", category: "Concurrency", branch: "main", mode: "separate", api: [
     { target: "TaskLoom", path: "api/taskloom", flags: [] },
+    { target: "TaskLoomTesting", path: "api/taskloom-testing", flags: [] },
   ] },
 ];
 
