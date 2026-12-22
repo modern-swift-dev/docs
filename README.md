@@ -11,7 +11,7 @@ website dependencies, or theme. Generated HTML is never committed to Git.
 
 ## Build and preview locally
 
-Requirements: Node.js 22.18 or newer, npm, and Xcode 26.6 with its command-line
+Requirements: Node.js 22.18 or newer, npm, and Xcode 27.3 with its command-line
 tools selected. Keep this checkout beside the module checkouts:
 
 ```text
