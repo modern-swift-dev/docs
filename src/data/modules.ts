@@ -34,8 +34,7 @@ export const modules: DocumentationModule[] = [
     { target: "MocksmithTesting", path: "documentation/api/mocksmithtesting", flags: ["--disable-indexing"] },
     { target: "MocksmithXCTest", path: "documentation/api/mocksmithxctest", flags: ["--disable-indexing"] },
   ] },
-  // Pinned: main documents Pathways 2.0.0, which is not released yet. Return to "main" with that release.
-  { id: "pathways-swift", name: "Pathways", description: "Encode typed routes as URLs and decode them back into Swift values.", category: "Application foundations", branch: "1.2.0", mode: "separate", api: [
+  { id: "pathways-swift", name: "Pathways", description: "Encode typed routes as URLs and decode them back into Swift values.", category: "Application foundations", branch: "main", mode: "separate", api: [
     { target: "Pathways", path: "documentation/pathways", flags: ["--disable-indexing"] },
   ] },
   { id: "roundtrip-generator", name: "RoundTrip Generator", description: "Describe an API in Swift and generate clients, server scaffolding, and OpenAPI contracts.", category: "Code generation", branch: "main", mode: "separate", api: [

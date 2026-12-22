@@ -92,8 +92,7 @@ processed. Preparation never edits module Markdown.
 - `src/data/modules.ts`: typed registry of modules, source branches, and API targets.
 - `scripts/`: content preparation, DocC generation, assembly, preview, and validation.
 
-The registry follows `main`, except Pathways, which stays on the `1.2.0` tag until
-2.0.0 is released.
+The registry follows `main`.
 RoundTrip Generator includes its API generation tutorial and all ten library
 API references. Existing
 module guide URLs and DocC URLs are preserved, including MarkdownUI's merged
