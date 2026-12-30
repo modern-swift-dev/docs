@@ -92,7 +92,9 @@ processed. Preparation never edits module Markdown.
 - `src/data/modules.ts`: typed registry of modules, source branches, and API targets.
 - `scripts/`: content preparation, DocC generation, assembly, preview, and validation.
 
-The registry follows `main`.
+The registry follows `main`. API references cover the API that exists on macOS.
+A module with `platforms` combines the API of each listed platform instead, which
+Xcode builds one by one.
 RoundTrip Generator includes its API generation tutorial and all ten library
 API references. Existing
 module guide URLs and DocC URLs are preserved, including MarkdownUI's merged

@@ -4,6 +4,8 @@ export interface APIReference {
   flags: string[];
 }
 
+export type Platform = "macOS" | "iOS" | "tvOS";
+
 export interface DocumentationModule {
   id: string;
   name: string;
@@ -11,6 +13,8 @@ export interface DocumentationModule {
   category: string;
   branch: string;
   mode: "separate" | "merged";
+  /** The platforms whose API is combined into one reference. Only macOS if left out. */
+  platforms?: Platform[];
   api: APIReference[];
 }
 
@@ -64,7 +68,7 @@ export const modules: DocumentationModule[] = [
     { target: "MarkdownUI", path: "documentation/markdownui", flags: ["--disable-indexing", "--warnings-as-errors"] },
     { target: "MarkdownUIEditor", path: "documentation/markdownuieditor", flags: ["--disable-indexing", "--warnings-as-errors"] },
   ] },
-  { id: "swift-snapshot-testing", name: "SnapshotTesting", description: "Verify images, previews, text, and structured values with snapshots.", category: "Testing", branch: "main", mode: "separate", api: [
+  { id: "swift-snapshot-testing", name: "SnapshotTesting", description: "Verify images, previews, text, and structured values with snapshots.", category: "Testing", branch: "main", mode: "separate", platforms: ["macOS", "iOS", "tvOS"], api: [
     { target: "SnapshotTesting", path: "api/snapshottesting", flags: [] },
     { target: "SnapshotPreviews", path: "api/snapshotpreviews", flags: [] },
     { target: "InlineSnapshotTesting", path: "api/inlinesnapshottesting", flags: [] },
