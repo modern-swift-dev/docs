@@ -1,0 +1,58 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { modules } from "../data/modules";
+
+const link = (id: string) => `/docs/${id}/`;
+const alone = modules.filter((module) => !module.related);
+---
+<BaseLayout title="How modules fit together" description="Which Modern Swift modules work together, which packages they can't be combined with, and when to choose each one.">
+  <div class="page-shell standalone-page prose" data-pagefind-body data-pagefind-meta="module:Modern Swift, kind:Guide">
+    <h1>How modules fit together</h1>
+    <p>You can add each module by itself. Some build on another one, and some solve similar problems. This page helps you choose. Each module's documentation has the details.</p>
+
+    <h2 id="dependency-injection">Dependency injection: Skein and SkeinVapor</h2>
+    <p><a href={link("skein-swift")}>Skein</a> creates the services of an app and controls how long they live. <a href={link("skein-vapor")}>SkeinVapor</a> adds it to a Vapor server: services for the whole application, services for one request, and cleanup at shutdown.</p>
+    <ul>
+      <li>For an app, a command-line tool, or a library, choose Skein.</li>
+      <li>For a Vapor server, add SkeinVapor. It depends on Skein. A file that imports Skein needs the Skein package in your manifest too.</li>
+    </ul>
+    <p>SkeinVapor accepts one exact version of Vapor. Check that version before you update Vapor in your server.</p>
+
+    <h2 id="network-apis">Network APIs: RoundTrip and RoundTrip Generator</h2>
+    <p><a href={link("roundtrip-swift")}>RoundTrip</a> sends HTTP requests while your app runs. <a href={link("roundtrip-generator")}>RoundTrip Generator</a> runs on your Mac or in CI and writes source code from one description of an API.</p>
+    <ul>
+      <li>To call an API that you don't describe yourself, or only a few endpoints, use RoundTrip and write the requests.</li>
+      <li>To keep clients, servers, and OpenAPI files of your own API in step, use the generator.</li>
+      <li>The Swift clients that it writes need RoundTrip. The Vapor servers, and the Kotlin and TypeScript code, do not.</li>
+    </ul>
+
+    <h2 id="calder-and-its-forks">Calder, MarkdownUI, and SnapshotTesting</h2>
+    <p><a href={link("calder-swiftui")}>Calder</a> shows Markdown with <a href={link("swift-markdown-ui")}>MarkdownUI</a> and tests its views with <a href={link("swift-snapshot-testing")}>SnapshotTesting</a>. These two are forks of <code>gonzalezreal/swift-markdown-ui</code> and <code>pointfreeco/swift-snapshot-testing</code>.</p>
+    <p>Swift Package Manager sees a fork and its original as the same package. So an app can't use Calder together with either original, even if it needs only one Calder product. Use the forks instead. Their module names, and so your imports, are the same. Calder accepts one major version of each fork, which can be older than the latest one: its <a href="https://github.com/modern-swift-dev/calder-swiftui/blob/main/Package.swift">package manifest</a> names it.</p>
+    <table>
+      <thead><tr><th>You use</th><th>Original MarkdownUI</th><th>Original SnapshotTesting</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Calder</th><td>Can't be combined</td><td>Can't be combined</td></tr>
+        <tr><th scope="row">MarkdownUI (this fork)</th><td>Can't be combined</td><td>Works, because only the fork's own tests need SnapshotTesting</td></tr>
+        <tr><th scope="row">SnapshotTesting (this fork)</th><td>Works</td><td>Can't be combined</td></tr>
+      </tbody>
+    </table>
+    <p>Without Calder, choose MarkdownUI to show or edit Markdown in SwiftUI, and SnapshotTesting to compare views and values with a stored reference.</p>
+
+    <h2 id="storage">Storage: Cabinet, Lockbox, and SwiftStash</h2>
+    <p>All three store data. Choose by what happens if the data is lost or read by someone else.</p>
+    <table>
+      <thead><tr><th></th><th>Keep in it</th><th>If it is lost</th><th>Where it is</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href={link("cabinet-swift")}>Cabinet</a></th><td>Documents, settings, and other files that the user or the app owns</td><td>The user loses work</td><td>Files and directories that you choose</td></tr>
+        <tr><th scope="row"><a href={link("lockbox-swift")}>Lockbox</a></th><td>Passwords, tokens, and encryption keys: small secrets</td><td>The user signs in again</td><td>The Keychain, on Apple platforms only</td></tr>
+        <tr><th scope="row"><a href={link("swift-stash")}>SwiftStash</a></th><td>Copies of data that you can fetch or compute again</td><td>The app fetches it again</td><td>Memory, or files that the cache manages and deletes</td></tr>
+      </tbody>
+    </table>
+    <p>Don't put a password in Cabinet or SwiftStash, or the only copy of anything in SwiftStash. They also work together: SwiftStash can <a href="/docs/swift-stash/documentation/encrypting-entries-on-disk/">encrypt its files</a> with a key that your app keeps in the Keychain, for example with Lockbox.</p>
+
+    <h2 id="independent-modules">Modules that stand alone</h2>
+    <p>These use no other module, and no other module needs them:</p>
+    <ul>{alone.map((module) => <li><a href={link(module.id)}>{module.name}</a>: {module.description}</li>)}</ul>
+  </div>
+</BaseLayout>

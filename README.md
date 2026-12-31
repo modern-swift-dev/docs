@@ -131,6 +131,8 @@ blocks are dark in both.
 - `src/styles/global.css`: Calder's shared theme and documentation styles.
 - `src/layouts/BaseLayout.astro`: shared header, footer, and page frame.
 - `src/pages/index.astro`: the home page, with the modules of each category.
+- `src/pages/how-modules-fit-together.astro`: which modules work together. A module's
+  `related` in the registry links its header to a section.
 - `src/pages/404.astro`: the page that GitHub Pages shows for an unknown address.
 - `src/pages/[module]/[...page].astro`: shared guide layout and navigation.
 - `src/components/ModuleHeader.astro`: the header of every module overview.

@@ -19,4 +19,5 @@ const dependency = `.package(\n    url: "https://github.com/modern-swift-dev/${m
     {facts.license && <li>{facts.license} license</li>}
   </ul>
   <Code code={dependency} lang="swift" theme={codeTheme} meta={'title="Package.swift"'} transformers={[codeFigure]} />
+  {module.related && <p class="module-related"><a href={`/docs/how-modules-fit-together/#${module.related}`}>How {module.name} fits with other modules</a></p>}
 </header>
