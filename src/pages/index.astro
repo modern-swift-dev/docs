@@ -1,25 +1,31 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { modules } from "../data/modules";
+import { categories, modules } from "../data/modules";
+
+const facts = new Map((await getCollection("facts")).map(({ id, data }) => [id, data]));
 ---
 <BaseLayout title="Documentation" description="Guides, examples, and API references for the Modern Swift libraries.">
   <section class="hero">
     <div class="page-shell hero-content">
-      <p class="eyebrow">Modern Swift documentation</p>
-      <h1>Small libraries.<br /><span class="gradient-text">A shared place to learn.</span></h1>
-      <p class="hero-copy">Build with focused Swift libraries. Find the guide, explore a working example, and go deeper with the API reference.</p>
-      <a class="button-primary" href="#modules">Explore the modules <span aria-hidden="true">↓</span></a>
+      <h1>Swift libraries, one place to learn them</h1>
+      <p>{modules.length} focused libraries for apps, servers, and tests. Each has guides and an API reference.</p>
     </div>
   </section>
-  <section id="modules" class="page-shell modules-section" aria-labelledby="modules-heading">
-    <div class="section-heading"><div><p class="eyebrow">The collection</p><h2 id="modules-heading">Choose your starting point.</h2></div><p>{modules.length} libraries · Guides and API references</p></div>
-    <div class="module-grid">
-      {modules.map((module) => <a class="surface module-card" href={`/docs/${module.id}/`}>
-        <p class="category">{module.category}</p>
-        <h3>{module.name}</h3>
-        <p class="module-description">{module.description}</p>
-        <span class="card-link">Read the documentation <span aria-hidden="true">→</span></span>
-      </a>)}
-    </div>
-  </section>
+  <div id="modules" class="page-shell modules-section">
+    {categories.map((category) => <section class="module-group">
+      <h2>{category}</h2>
+      <div class="module-grid">
+        {modules.filter((module) => module.category === category).map((module) => {
+          const { version, systems } = facts.get(module.id) ?? {};
+          if (!version || !systems) throw new Error(`Missing facts for ${module.id}`);
+          return <a class="surface module-card" href={`/docs/${module.id}/`}>
+            <h3>{module.name} <span>{version}</span></h3>
+            <p class="module-description">{module.description}</p>
+            <p class="module-systems">{systems.join(" · ")}</p>
+          </a>;
+        })}
+      </div>
+    </section>)}
+  </div>
 </BaseLayout>

@@ -1,0 +1,13 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { modules } from "../data/modules";
+---
+<BaseLayout title="Page not found" description="This address has no page.">
+  <div class="page-shell not-found prose">
+    <h1>Page not found</h1>
+    <p>This address has no page. It may have moved with a new release. Search for it, go to the <a href="/docs/">home page</a>, or choose a module:</p>
+    <ul>
+      {modules.map((module) => <li><a href={`/docs/${module.id}/`}>{module.name}</a>: {module.description}</li>)}
+    </ul>
+  </div>
+</BaseLayout>

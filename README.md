@@ -130,7 +130,8 @@ blocks are dark in both.
 - `astro.config.mjs`, `package.json`, and `package-lock.json`: the sole Astro setup.
 - `src/styles/global.css`: Calder's shared theme and documentation styles.
 - `src/layouts/BaseLayout.astro`: shared header, footer, and page frame.
-- `src/pages/index.astro`: the themed root page and module directory.
+- `src/pages/index.astro`: the home page, with the modules of each category.
+- `src/pages/404.astro`: the page that GitHub Pages shows for an unknown address.
 - `src/pages/[module]/[...page].astro`: shared guide layout and navigation.
 - `src/components/ModuleHeader.astro`: the header of every module overview.
 - `src/data/navigation.ts`: the sidebar groups and the order of pages.

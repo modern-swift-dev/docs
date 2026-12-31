@@ -7,11 +7,14 @@ export interface APIReference {
 export type Platform = "macOS" | "iOS" | "tvOS";
 export type ApplePlatform = Platform | "Mac Catalyst" | "watchOS" | "visionOS";
 
+/** The groups of the home page, in their order there. */
+export const categories = ["Application foundations", "User interfaces", "Networking", "Storage", "Testing"] as const;
+
 export interface DocumentationModule {
   id: string;
   name: string;
   description: string;
-  category: string;
+  category: (typeof categories)[number];
   mode: "separate" | "merged";
   /** The platforms whose API is combined into one reference. Only macOS if left out. */
   platforms?: Platform[];
@@ -27,7 +30,7 @@ export const modules: DocumentationModule[] = [
     { target: "Cabinet", path: "api/cabinet", flags: [] },
     { target: "CabinetZip", path: "api/cabinet-zip", flags: [] },
   ] },
-  { id: "calder-swiftui", name: "Calder", description: "Focused Swift utilities and UI components for Apple applications.", category: "Application foundations", mode: "separate", api: [
+  { id: "calder-swiftui", name: "Calder", description: "Focused Swift utilities and UI components for Apple applications.", category: "User interfaces", mode: "separate", api: [
     { target: "CalderStdLib", path: "api/calder-stdlib", flags: ["--disable-indexing", "--experimental-skip-synthesized-symbols"] },
     { target: "CalderSwiftUI", path: "api/calder-swiftui", flags: ["--disable-indexing", "--experimental-skip-synthesized-symbols"] },
     { target: "CalderTheme", path: "api/calder-theme", flags: ["--disable-indexing", "--experimental-skip-synthesized-symbols"] },
@@ -45,7 +48,7 @@ export const modules: DocumentationModule[] = [
   { id: "pathways-swift", name: "Pathways", description: "Encode typed routes as URLs and decode them back into Swift values.", category: "Application foundations", mode: "separate", linux: true, api: [
     { target: "Pathways", path: "documentation/pathways", flags: ["--disable-indexing"] },
   ] },
-  { id: "roundtrip-generator", name: "RoundTrip Generator", description: "Describe an API in Swift and generate clients, server scaffolding, and OpenAPI contracts.", category: "Code generation", mode: "separate", linux: true, applePlatforms: ["macOS"], api: [
+  { id: "roundtrip-generator", name: "RoundTrip Generator", description: "Describe an API in Swift and generate clients, server scaffolding, and OpenAPI contracts.", category: "Networking", mode: "separate", linux: true, applePlatforms: ["macOS"], api: [
     { target: "GeneratorModels", path: "api/generatormodels", flags: ["--disable-indexing"] },
     { target: "GeneratorBuilder", path: "api/generatorbuilder", flags: ["--disable-indexing"] },
     { target: "SwiftApiGenerator", path: "api/swiftapigenerator", flags: ["--disable-indexing"] },
@@ -83,7 +86,7 @@ export const modules: DocumentationModule[] = [
     { target: "SwiftStash", path: "api", flags: ["--disable-indexing"] },
     { target: "SwiftStashNetworkTime", path: "api/swiftstashnetworktime", flags: ["--disable-indexing"] },
   ] },
-  { id: "taskloom-swift", name: "TaskLoom", description: "Compose asynchronous operations with cancellation, retries, and timeouts.", category: "Concurrency", mode: "separate", linux: true, api: [
+  { id: "taskloom-swift", name: "TaskLoom", description: "Compose asynchronous operations with cancellation, retries, and timeouts.", category: "Application foundations", mode: "separate", linux: true, api: [
     { target: "TaskLoom", path: "api/taskloom", flags: [] },
     { target: "TaskLoomTesting", path: "api/taskloom-testing", flags: [] },
   ] },
