@@ -34,7 +34,7 @@ const guideURL = (guide: CollectionEntry<"guides">) => `/docs/${guide.id.replace
       <nav>{guides.map((guide) => <a href={guideURL(guide)} aria-current={entry.id === guide.id ? "page" : undefined}>{guide.id === `${module.id}/index` ? "Overview" : guide.data.title.replace(new RegExp(`\\s*[|·]\\s*${module.name}$`), "")}</a>)}</nav>
       <p class="sidebar-label">API reference</p>
       <nav>{module.api.map((api) => <a href={apiURL(module, api)}>{api.target}<span aria-hidden="true">↗</span></a>)}</nav>
-      <a class="source-link" href={`https://github.com/modern-swift-dev/${module.id}/tree/${module.branch}/Documentation/Site`}>View guide sources ↗</a>
+      <a class="source-link" href={`https://github.com/modern-swift-dev/${module.id}/tree/main/Documentation/Site`}>View guide sources ↗</a>
     </aside>
     <article class="guide">
       <div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href={`/docs/${module.id}/`}>{module.name}</a></div>

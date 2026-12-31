@@ -10,7 +10,11 @@
     "build:guides": "astro build",
     "assemble": "node --experimental-strip-types scripts/assemble.ts",
     "check:links": "node --experimental-strip-types scripts/check-links.ts",
-    "build": "npm run prepare:content && npm run check && npm run build:guides && npm run assemble && npm run check:links",
+    "build:site": "npm run check && npm run build:guides && npm run assemble && npm run check:links",
+    "build": "npm run prepare:content && npm run build:site",
+    "build:modules": "node --experimental-strip-types scripts/build-modules.ts",
+    "test": "node --experimental-strip-types --test scripts/release.test.ts",
+    "publish": "npm test && npm run build:modules && npm run build:site && node --experimental-strip-types scripts/push-site.ts",
     "preview": "python3 scripts/preview.py"
   },
   "dependencies": {

@@ -11,7 +11,6 @@ export interface DocumentationModule {
   name: string;
   description: string;
   category: string;
-  branch: string;
   mode: "separate" | "merged";
   /** The platforms whose API is combined into one reference. Only macOS if left out. */
   platforms?: Platform[];
@@ -19,29 +18,29 @@ export interface DocumentationModule {
 }
 
 export const modules: DocumentationModule[] = [
-  { id: "cabinet-swift", name: "Cabinet", description: "Typed files and directories, throwing I/O, Codable storage, and optional ZIP archives.", category: "Storage", branch: "main", mode: "separate", api: [
+  { id: "cabinet-swift", name: "Cabinet", description: "Typed files and directories, throwing I/O, Codable storage, and optional ZIP archives.", category: "Storage", mode: "separate", api: [
     { target: "Cabinet", path: "api/cabinet", flags: [] },
     { target: "CabinetZip", path: "api/cabinet-zip", flags: [] },
   ] },
-  { id: "calder-swiftui", name: "Calder", description: "Focused Swift utilities and UI components for Apple applications.", category: "Application foundations", branch: "main", mode: "separate", api: [
+  { id: "calder-swiftui", name: "Calder", description: "Focused Swift utilities and UI components for Apple applications.", category: "Application foundations", mode: "separate", api: [
     { target: "CalderStdLib", path: "api/calder-stdlib", flags: ["--disable-indexing", "--experimental-skip-synthesized-symbols"] },
     { target: "CalderSwiftUI", path: "api/calder-swiftui", flags: ["--disable-indexing", "--experimental-skip-synthesized-symbols"] },
     { target: "CalderTheme", path: "api/calder-theme", flags: ["--disable-indexing", "--experimental-skip-synthesized-symbols"] },
     { target: "CalderUIKit", path: "api/calder-uikit", flags: ["--disable-indexing", "--experimental-skip-synthesized-symbols"] },
   ] },
-  { id: "lockbox-swift", name: "Lockbox", description: "Typed Keychain access for passwords, credentials, and protected secrets.", category: "Storage", branch: "main", mode: "separate", api: [
+  { id: "lockbox-swift", name: "Lockbox", description: "Typed Keychain access for passwords, credentials, and protected secrets.", category: "Storage", mode: "separate", api: [
     { target: "Lockbox", path: "documentation/lockbox", flags: [] },
   ] },
-  { id: "mocksmith-swift", name: "Mocksmith", description: "Record calls, configure stubs, and verify interactions in Swift tests.", category: "Testing", branch: "main", mode: "separate", api: [
+  { id: "mocksmith-swift", name: "Mocksmith", description: "Record calls, configure stubs, and verify interactions in Swift tests.", category: "Testing", mode: "separate", api: [
     { target: "Mocksmith", path: "documentation/api/mocksmith", flags: ["--disable-indexing"] },
     { target: "MocksmithCombine", path: "documentation/api/mocksmithcombine", flags: ["--disable-indexing"] },
     { target: "MocksmithTesting", path: "documentation/api/mocksmithtesting", flags: ["--disable-indexing"] },
     { target: "MocksmithXCTest", path: "documentation/api/mocksmithxctest", flags: ["--disable-indexing"] },
   ] },
-  { id: "pathways-swift", name: "Pathways", description: "Encode typed routes as URLs and decode them back into Swift values.", category: "Application foundations", branch: "main", mode: "separate", api: [
+  { id: "pathways-swift", name: "Pathways", description: "Encode typed routes as URLs and decode them back into Swift values.", category: "Application foundations", mode: "separate", api: [
     { target: "Pathways", path: "documentation/pathways", flags: ["--disable-indexing"] },
   ] },
-  { id: "roundtrip-generator", name: "RoundTrip Generator", description: "Describe an API in Swift and generate clients, server scaffolding, and OpenAPI contracts.", category: "Code generation", branch: "main", mode: "separate", api: [
+  { id: "roundtrip-generator", name: "RoundTrip Generator", description: "Describe an API in Swift and generate clients, server scaffolding, and OpenAPI contracts.", category: "Code generation", mode: "separate", api: [
     { target: "GeneratorModels", path: "api/generatormodels", flags: ["--disable-indexing"] },
     { target: "GeneratorBuilder", path: "api/generatorbuilder", flags: ["--disable-indexing"] },
     { target: "SwiftApiGenerator", path: "api/swiftapigenerator", flags: ["--disable-indexing"] },
@@ -53,33 +52,33 @@ export const modules: DocumentationModule[] = [
     { target: "TypeScriptBackendGenerator", path: "api/typescriptbackendgenerator", flags: ["--disable-indexing"] },
     { target: "OpenApiYamlGenerator", path: "api/openapiyamlgenerator", flags: ["--disable-indexing"] },
   ] },
-  { id: "roundtrip-swift", name: "RoundTrip", description: "Build HTTP requests and compose REST clients for Apple platforms.", category: "Networking", branch: "main", mode: "separate", api: [
+  { id: "roundtrip-swift", name: "RoundTrip", description: "Build HTTP requests and compose REST clients for Apple platforms.", category: "Networking", mode: "separate", api: [
     { target: "RoundTrip", path: "api/roundtrip", flags: [] },
     { target: "RoundTripREST", path: "api/roundtrip-rest", flags: [] },
   ] },
-  { id: "skein-swift", name: "Skein", description: "Compose dependency graphs with explicit lifetimes and isolation.", category: "Application foundations", branch: "main", mode: "separate", api: [
+  { id: "skein-swift", name: "Skein", description: "Compose dependency graphs with explicit lifetimes and isolation.", category: "Application foundations", mode: "separate", api: [
     { target: "Skein", path: "api/skein", flags: [] },
     { target: "SkeinSwiftUI", path: "api/skein-swiftui", flags: [] },
   ] },
-  { id: "skein-vapor", name: "SkeinVapor", description: "Integrate Skein with Vapor applications, request scopes, and asynchronous resource cleanup.", category: "Application foundations", branch: "main", mode: "separate", api: [
+  { id: "skein-vapor", name: "SkeinVapor", description: "Integrate Skein with Vapor applications, request scopes, and asynchronous resource cleanup.", category: "Application foundations", mode: "separate", api: [
     { target: "SkeinVapor", path: "api/skein-vapor", flags: [] },
   ] },
-  { id: "swift-markdown-ui", name: "MarkdownUI", description: "Render and edit Markdown in SwiftUI with composable styling.", category: "User interfaces", branch: "main", mode: "merged", api: [
+  { id: "swift-markdown-ui", name: "MarkdownUI", description: "Render and edit Markdown in SwiftUI with composable styling.", category: "User interfaces", mode: "merged", api: [
     { target: "MarkdownUI", path: "documentation/markdownui", flags: ["--disable-indexing", "--warnings-as-errors"] },
     { target: "MarkdownUIEditor", path: "documentation/markdownuieditor", flags: ["--disable-indexing", "--warnings-as-errors"] },
   ] },
-  { id: "swift-snapshot-testing", name: "SnapshotTesting", description: "Verify images, previews, text, and structured values with snapshots.", category: "Testing", branch: "main", mode: "separate", platforms: ["macOS", "iOS", "tvOS"], api: [
+  { id: "swift-snapshot-testing", name: "SnapshotTesting", description: "Verify images, previews, text, and structured values with snapshots.", category: "Testing", mode: "separate", platforms: ["macOS", "iOS", "tvOS"], api: [
     { target: "SnapshotTesting", path: "api/snapshottesting", flags: [] },
     { target: "SnapshotPreviews", path: "api/snapshotpreviews", flags: [] },
     { target: "InlineSnapshotTesting", path: "api/inlinesnapshottesting", flags: [] },
     { target: "ModernCustomDump", path: "api/moderncustomdump", flags: [] },
     { target: "SnapshotTestingCustomDump", path: "api/snapshottestingcustomdump", flags: [] },
   ] },
-  { id: "swift-stash", name: "SwiftStash", description: "Cache values in memory and on disk with explicit eviction policies.", category: "Storage", branch: "main", mode: "separate", api: [
+  { id: "swift-stash", name: "SwiftStash", description: "Cache values in memory and on disk with explicit eviction policies.", category: "Storage", mode: "separate", api: [
     { target: "SwiftStash", path: "api", flags: ["--disable-indexing"] },
     { target: "SwiftStashNetworkTime", path: "api/swiftstashnetworktime", flags: ["--disable-indexing"] },
   ] },
-  { id: "taskloom-swift", name: "TaskLoom", description: "Compose asynchronous operations with cancellation, retries, and timeouts.", category: "Concurrency", branch: "main", mode: "separate", api: [
+  { id: "taskloom-swift", name: "TaskLoom", description: "Compose asynchronous operations with cancellation, retries, and timeouts.", category: "Concurrency", mode: "separate", api: [
     { target: "TaskLoom", path: "api/taskloom", flags: [] },
     { target: "TaskLoomTesting", path: "api/taskloom-testing", flags: [] },
   ] },

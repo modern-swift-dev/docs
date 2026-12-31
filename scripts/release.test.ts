@@ -15,7 +15,7 @@ test("release metadata and tag fallback", async (t) => {
 
   responses = [json({ tag_name: "v1.2.3", published_at: "2026-09-06T12:00:00Z", html_url: "https://github.com/example/release", body: "Release notes" })];
   assert.deepEqual(await releaseFor("example"), {
-    version: "1.2.3", releaseDate: "September 6, 2026", releaseURL: "https://github.com/example/release", releaseNotes: "Release notes",
+    tag: "v1.2.3", version: "1.2.3", releaseDate: "September 6, 2026", releaseURL: "https://github.com/example/release", releaseNotes: "Release notes",
   });
   assert.equal(requests.length, 1);
 
@@ -23,7 +23,7 @@ test("release metadata and tag fallback", async (t) => {
   firstPage[0] = { name: "v3.1.0" };
   responses = [json({}, 404), json(firstPage), json([{ name: "3.10.0" }, { name: "4.0.0-beta.1" }, { name: "03.20.0" }, { name: "unrelated" }])];
   assert.deepEqual(await releaseFor("example"), {
-    version: "3.10.0", releaseDate: "via Git tag", releaseURL: "https://github.com/modern-swift-dev/example/tree/3.10.0", releaseNotes: "No GitHub release notes are available for this tag.",
+    tag: "3.10.0", version: "3.10.0", releaseDate: "via Git tag", releaseURL: "https://github.com/modern-swift-dev/example/tree/3.10.0", releaseNotes: "No GitHub release notes are available for this tag.",
   });
   assert.match(requests.at(-1) ?? "", /page=2$/);
 

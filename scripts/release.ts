@@ -1,4 +1,4 @@
-interface Release { version: string; releaseDate: string; releaseURL: string; releaseNotes: string; }
+interface Release { tag: string; version: string; releaseDate: string; releaseURL: string; releaseNotes: string; }
 
 async function latestTagFor(module: string, headers: Record<string, string>): Promise<Release> {
   let latest: { name: string; parts: bigint[] } | undefined;
@@ -20,6 +20,7 @@ async function latestTagFor(module: string, headers: Record<string, string>): Pr
   }
   if (!latest) throw new Error(`No stable version tags found: ${module}`);
   return {
+    tag: latest.name,
     version: latest.name.replace(/^v/, ""),
     releaseDate: "via Git tag",
     releaseURL: `https://github.com/modern-swift-dev/${module}/tree/${encodeURIComponent(latest.name)}`,
@@ -39,6 +40,7 @@ export async function releaseFor(module: string): Promise<Release> {
     || !("published_at" in data) || typeof data.published_at !== "string"
     || !("html_url" in data) || typeof data.html_url !== "string") throw new Error(`Invalid release data: ${module}`);
   return {
+    tag: data.tag_name,
     version: data.tag_name.replace(/^v/, ""),
     releaseDate: new Date(data.published_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }),
     releaseURL: data.html_url,

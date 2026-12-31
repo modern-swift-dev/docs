@@ -7,7 +7,7 @@ repository. API references retain Apple's DocC interface.
 
 Module repositories own their Markdown guides in `Documentation/Site/`, DocC
 catalogs under `Sources/`, and example Swift files. They have no Astro application,
-website dependencies, or theme. Generated HTML is never committed to Git.
+website dependencies, or theme. Generated HTML is never committed to `main`.
 
 ## Build and preview locally
 
@@ -38,7 +38,7 @@ After a guide or theme edit, rerun `npm run build`; unchanged API references can
 be reused. Rebuild one module's API with `npm run build:api -- swift-stash`.
 
 Set `DOCS_SOURCES_ROOT` to the absolute parent directory of module checkouts when
-using another layout. CI checks out modules into `.build/sources/<module>`.
+using another layout.
 Preparation fetches current stable releases only for guides using release tokens.
 If no GitHub Release exists, it uses the highest stable `X.Y.Z` or `vX.Y.Z` tag,
 links to that tag, and shows “Published via Git tag” without inventing a release date.
@@ -89,10 +89,10 @@ processed. Preparation never edits module Markdown.
 - `src/layouts/BaseLayout.astro`: shared header, footer, and page frame.
 - `src/pages/index.astro`: the themed root page and module directory.
 - `src/pages/[module]/[...page].astro`: shared guide layout and navigation.
-- `src/data/modules.ts`: typed registry of modules, source branches, and API targets.
+- `src/data/modules.ts`: typed registry of modules and API targets.
 - `scripts/`: content preparation, DocC generation, assembly, preview, and validation.
 
-The registry follows `main`. API references cover the API that exists on macOS.
+API references cover the API that exists on macOS.
 A module with `platforms` combines the API of each listed platform instead, which
 Xcode builds one by one.
 RoundTrip Generator includes its API generation tutorial and all ten library
@@ -103,18 +103,22 @@ then overlays the shared Astro pages at their intentional landing routes.
 
 ## Publishing
 
-The GitHub Actions workflow runs daily at **07:23 UTC**, on pushes to `main`, and
-manually through **Actions → Build and deploy documentation → Run workflow**.
-Pull requests validate the whole site without deploying it.
+Publish from a Mac that meets the build requirements above and can push to this
+repository:
 
-The workflow reads the module registry, prepares Markdown and generates DocC
-independently for each module, then builds Astro **once** in this repository.
-Only a successful complete build deploys. It uses the standard read-only
-`GITHUB_TOKEN` for source/release reads; no cross-repository publishing credential
-is needed. The deployment job alone has Pages write permission.
+```sh
+npm ci
+GH_TOKEN="$(gh auth token)" npm run publish
+```
 
-For this migration, publish the module Markdown changes before the central
-workflow changes. GitHub Pages must use **GitHub Actions** as its source in the
-`docs` repository settings. Generated pages are uploaded as short-lived build
-artifacts and deployed without creating generated commits. Existing Git history
-is not rewritten.
+Run it after a module release or a change to this website. Nothing publishes on a
+schedule.
+
+The command clones the latest stable release of every module from GitHub, so the site
+describes what people can install. A guide fix appears with the module's next release.
+The website itself comes from this checkout. It builds four modules at once, builds Astro **once**, checks local
+links, and pushes the result. Any failure stops it before the push, so the live site
+stays as it was. Each module's build output is in `.build/logs/<module>.log`.
+
+The site is pushed to the `gh-pages` branch, which GitHub Pages serves. Each publish
+replaces that branch's only commit, so never edit it by hand.
