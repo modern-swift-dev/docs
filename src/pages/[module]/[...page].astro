@@ -1,5 +1,6 @@
 ---
-import { getCollection, render, type CollectionEntry } from "astro:content";
+import { getCollection, getEntry, render, type CollectionEntry } from "astro:content";
+import ModuleHeader from "../../components/ModuleHeader.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { modules, apiURL } from "../../data/modules";
 
@@ -16,6 +17,8 @@ const { entry } = Astro.props;
 const module = modules.find((module) => module.id === Astro.params.module);
 if (!module) throw new Error(`Unknown module: ${Astro.params.module}`);
 const { Content, headings } = await render(entry);
+const facts = entry.id === `${module.id}/index` ? (await getEntry("facts", module.id))?.data : undefined;
+if (entry.id === `${module.id}/index` && !facts) throw new Error(`Missing facts for ${module.id}`);
 const routeOrder = ["index", "documentation/index", "documentation/getting-started/index", "examples/index"];
 const rank = (guide: CollectionEntry<"guides">) => {
   const index = routeOrder.indexOf(guide.id.slice(module.id.length + 1));
@@ -38,6 +41,7 @@ const guideURL = (guide: CollectionEntry<"guides">) => `/docs/${guide.id.replace
     </aside>
     <article class="guide">
       <div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href={`/docs/${module.id}/`}>{module.name}</a></div>
+      {facts && <ModuleHeader module={module} facts={facts} heading={headings.some((heading) => heading.depth === 1) ? "p" : "h1"} />}
       <div class="prose"><Content /></div>
     </article>
     {headings.some((heading) => heading.depth === 2) && <aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav>{headings.filter((heading) => heading.depth === 2).map((heading) => <a href={`#${heading.slug}`}>{heading.text}</a>)}</nav></aside>}

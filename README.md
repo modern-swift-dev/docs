@@ -39,7 +39,7 @@ be reused. Rebuild one module's API with `npm run build:api -- swift-stash`.
 
 Set `DOCS_SOURCES_ROOT` to the absolute parent directory of module checkouts when
 using another layout.
-Preparation fetches current stable releases only for guides using release tokens.
+Preparation fetches the current stable release of every module.
 If no GitHub Release exists, it uses the highest stable `X.Y.Z` or `vX.Y.Z` tag,
 links to that tag, and shows “Published via Git tag” without inventing a release date.
 `GITHUB_TOKEN` or `GH_TOKEN` can authenticate those reads; without a token, public
@@ -82,6 +82,17 @@ allowing an existing tutorial such as `docs/api-generation.md` to remain the
 canonical source. Includes are expanded once; nested include markers are not
 processed. Preparation never edits module Markdown.
 
+## Module facts
+
+Every module overview starts with a header: version, release date, Swift version,
+supported systems, license, and how to add the package. Do not repeat these facts in
+a guide. The header reads them from the module's latest release, `Package.swift`, and
+`LICENSE`. A manifest can't declare Linux, so `src/data/modules.ts` does with `linux`.
+Its `applePlatforms` lists the platforms of a module that works on fewer than its
+manifest declares.
+
+An overview without a level-1 heading uses the module's name as its title.
+
 ## Website ownership
 
 - `astro.config.mjs`, `package.json`, and `package-lock.json`: the sole Astro setup.
@@ -89,6 +100,7 @@ processed. Preparation never edits module Markdown.
 - `src/layouts/BaseLayout.astro`: shared header, footer, and page frame.
 - `src/pages/index.astro`: the themed root page and module directory.
 - `src/pages/[module]/[...page].astro`: shared guide layout and navigation.
+- `src/components/ModuleHeader.astro`: the header of every module overview.
 - `src/data/modules.ts`: typed registry of modules and API targets.
 - `scripts/`: content preparation, DocC generation, assembly, preview, and validation.
 

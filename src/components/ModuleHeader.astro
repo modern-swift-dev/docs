@@ -1,0 +1,22 @@
+---
+import { Code } from "astro:components";
+import { codeTheme } from "../data/code";
+import type { ModuleFacts } from "../data/facts";
+import type { DocumentationModule } from "../data/modules";
+
+interface Props { module: DocumentationModule; facts: ModuleFacts; heading: "h1" | "p"; }
+const { module, facts, heading: Heading } = Astro.props;
+const requirement = facts.version.startsWith("0.") ? `.upToNextMinor(from: "${facts.version}")` : `from: "${facts.version}"`;
+const dependency = `.package(\n    url: "https://github.com/modern-swift-dev/${module.id}.git",\n    ${requirement}\n)`;
+---
+<header class="module-header">
+  <Heading class="module-title">{module.name}</Heading>
+  <p class="module-summary">{module.description}</p>
+  <ul class="facts" aria-label="Requirements and release">
+    <li><a href={facts.releaseURL}>{facts.version} · {facts.releaseDate}</a></li>
+    <li>Swift {facts.swift}</li>
+    {facts.systems.map((system) => <li>{system}</li>)}
+    {facts.license && <li>{facts.license} license</li>}
+  </ul>
+  <figure class="code"><figcaption>Package.swift</figcaption><Code code={dependency} lang="swift" theme={codeTheme} /></figure>
+</header>

@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, extname, relative, resolve, sep } from "node:path";
 import { modules } from "../src/data/modules.ts";
+import { moduleFacts } from "./facts.ts";
 import { buildRoot, sourceRoot } from "./paths.ts";
 import { releaseFor } from "./release.ts";
 
@@ -24,7 +25,8 @@ for (const module of selected) {
   const files = await markdownFiles(guides);
   if (!files.includes(resolve(guides, "index.md"))) throw new Error(`Missing overview for ${module.id}`);
   const documents = await Promise.all(files.map(async (path) => ({ path, text: await readFile(path, "utf8") })));
-  const release = documents.some(({ text }) => /\{\{(?:version|releaseDate|releaseURL|releaseNotes)\}\}/.test(text)) ? await releaseFor(module.id) : undefined;
+  const release = await releaseFor(module.id);
+  const facts = await moduleFacts(module, source, release);
   await rm(destination, { recursive: true, force: true });
   for (const document of documents) {
     let content = document.text;
@@ -37,12 +39,11 @@ for (const module of selected) {
         : `\`\`\`\`swift\n${sample.trimEnd()}\n\`\`\`\``;
       content = content.replace(match[0], () => `\n\n${included}\n\n`);
     }
-    if (release) {
-      content = content.replace(/\{\{(version|releaseDate|releaseURL|releaseNotes)\}\}/g, (_match, key: keyof typeof release) => release[key]);
-    }
+    content = content.replace(/\{\{(version|releaseDate|releaseURL|releaseNotes)\}\}/g, (_match, key: keyof typeof release) => release[key]);
     const path = resolve(destination, relative(guides, document.path));
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, content);
   }
+  await writeFile(resolve(destination, "module.json"), JSON.stringify(facts));
   console.log(`Prepared ${files.length} guides for ${module.id}`);
 }

@@ -1,4 +1,4 @@
-interface Release { tag: string; version: string; releaseDate: string; releaseURL: string; releaseNotes: string; }
+export interface Release { tag: string; version: string; releaseDate: string; releaseURL: string; releaseNotes: string; }
 
 async function latestTagFor(module: string, headers: Record<string, string>): Promise<Release> {
   let latest: { name: string; parts: bigint[] } | undefined;
