@@ -29,7 +29,7 @@ const alone = modules.filter((module) => !module.related);
     <h2 id="calder-and-its-forks">Calder, MarkdownUI, and SnapshotTesting</h2>
     <p><a href={link("calder-swiftui")}>Calder</a> shows Markdown with <a href={link("swift-markdown-ui")}>MarkdownUI</a> and tests its views with <a href={link("swift-snapshot-testing")}>SnapshotTesting</a>. These two are forks of <code>gonzalezreal/swift-markdown-ui</code> and <code>pointfreeco/swift-snapshot-testing</code>.</p>
     <p>Swift Package Manager sees a fork and its original as the same package. So an app can't use Calder together with either original, even if it needs only one Calder product. Use the forks instead. Their module names, and so your imports, are the same. Calder accepts one major version of each fork, which can be older than the latest one: its <a href="https://github.com/modern-swift-dev/calder-swiftui/blob/main/Package.swift">package manifest</a> names it.</p>
-    <table>
+    <table tabindex="0">
       <thead><tr><th>You use</th><th>Original MarkdownUI</th><th>Original SnapshotTesting</th></tr></thead>
       <tbody>
         <tr><th scope="row">Calder</th><td>Can't be combined</td><td>Can't be combined</td></tr>
@@ -41,7 +41,7 @@ const alone = modules.filter((module) => !module.related);
 
     <h2 id="storage">Storage: Cabinet, Lockbox, and SwiftStash</h2>
     <p>All three store data. Choose by what happens if the data is lost or read by someone else.</p>
-    <table>
+    <table tabindex="0">
       <thead><tr><th></th><th>Keep in it</th><th>If it is lost</th><th>Where it is</th></tr></thead>
       <tbody>
         <tr><th scope="row"><a href={link("cabinet-swift")}>Cabinet</a></th><td>Documents, settings, and other files that the user or the app owns</td><td>The user loses work</td><td>Files and directories that you choose</td></tr>

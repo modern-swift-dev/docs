@@ -4,7 +4,7 @@ export const sidebarGroups = ["Start", "Learn", "Guides", "Reference"] as const;
 export type SidebarGroup = (typeof sidebarGroups)[number];
 
 /** A page written in Markdown. `id` is its route with the module, such as `skein-swift/examples/index`. */
-export interface GuidePage { id: string; title: string; group?: SidebarGroup; order?: number; }
+export interface GuidePage { id: string; title: string; group?: SidebarGroup; order?: number; moved?: true; }
 
 /** An article of a DocC catalog. */
 export interface Article { target: string; title: string; url: string; }
@@ -35,9 +35,9 @@ function groupOfArticle(title: string): SidebarGroup {
   return /migrat/i.test(title) ? "Guides" : "Learn";
 }
 
-/** All pages of a module in sidebar order: guides of a group first, then its articles in the order of their catalog. */
+/** All pages of a module in sidebar order, except moved ones: guides of a group first, then its articles in the order of their catalog. */
 export function navigationFor(module: DocumentationModule, guides: GuidePage[], articles: Article[]): NavigationItem[] {
-  const pages = guides.map((guide) => {
+  const pages = guides.filter((guide) => !guide.moved).map((guide) => {
     const route = guide.id.slice(module.id.length + 1);
     const start = startRoutes.indexOf(route);
     return {

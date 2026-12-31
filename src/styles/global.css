@@ -131,7 +131,7 @@ figure.code pre { overflow-x: auto; padding: 1.1rem 1.3rem; font-size: .8rem; li
 .prose li { margin: .4rem 0; }
 .prose code { font-family: ui-monospace,SFMono-Regular,Menlo,monospace; }
 .prose :not(pre) > code { color: var(--color-selected-ink); background: light-dark(#e0f2fe80, #0c3a5580); border-radius: .25rem; padding: .1rem .3rem; font-size: .85em; }
-.prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1.5rem 0; font-size: .85rem; }
+.prose table { display: block; overflow-wrap: normal; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1.5rem 0; font-size: .85rem; }
 .prose td, .prose th { border: 1px solid var(--color-line); padding: .6rem .85rem; text-align: left; }
 .prose th { background: var(--color-tint); }
 .prose blockquote { border-left: 3px solid var(--color-teal-ink); padding: .1rem 1.25rem; background: light-dark(#f0fdfa, #0c2422); margin: 1.5rem 0; }

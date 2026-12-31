@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, relative, resolve, sep } from "node:path";
 import { modules } from "../src/data/modules.ts";
 import { moduleFacts } from "./facts.ts";
@@ -6,12 +6,12 @@ import { sourceOfGuide } from "./guides.ts";
 import { buildRoot, sourceRoot } from "./paths.ts";
 import { releaseFor } from "./release.ts";
 
-async function markdownFiles(directory: string): Promise<string[]> {
+async function guideFiles(directory: string): Promise<string[]> {
   const files: string[] = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const path = resolve(directory, entry.name);
-    if (entry.isDirectory()) files.push(...await markdownFiles(path));
-    else if (entry.name.endsWith(".md")) files.push(path);
+    if (entry.isDirectory()) files.push(...await guideFiles(path));
+    else if (/\.(?:md|png|jpg|webp|svg)$/.test(entry.name)) files.push(path);
   }
   return files.sort();
 }
@@ -23,7 +23,8 @@ for (const module of selected) {
   const source = sourceRoot(module.id);
   const guides = resolve(source, "Documentation/Site");
   const destination = resolve(buildRoot, "content", module.id);
-  const files = await markdownFiles(guides);
+  const allFiles = await guideFiles(guides);
+  const files = allFiles.filter((file) => file.endsWith(".md"));
   if (!files.includes(resolve(guides, "index.md"))) throw new Error(`Missing overview for ${module.id}`);
   const documents = await Promise.all(files.map(async (path) => ({ path, text: await readFile(path, "utf8") })));
   const release = await releaseFor(module.id);
@@ -46,6 +47,11 @@ for (const module of selected) {
     const path = resolve(destination, relative(guides, document.path));
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, content);
+  }
+  for (const image of allFiles.filter((file) => !file.endsWith(".md"))) {
+    const path = resolve(destination, relative(guides, image));
+    await mkdir(dirname(path), { recursive: true });
+    await copyFile(image, path);
   }
   await writeFile(resolve(destination, "module.json"), JSON.stringify(facts));
   console.log(`Prepared ${files.length} guides for ${module.id}`);

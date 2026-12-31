@@ -2,8 +2,8 @@
 import "../styles/global.css";
 import { modules, type DocumentationModule } from "../data/modules";
 
-interface Props { title: string; description: string; module?: DocumentationModule; }
-const { title, description, module } = Astro.props;
+interface Props { title: string; description: string; module?: DocumentationModule; noindex?: boolean; }
+const { title, description, module, noindex } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -11,6 +11,7 @@ const { title, description, module } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href="/docs/favicon.svg" />
     <title>{title} · Modern Swift</title>
     <script is:inline>

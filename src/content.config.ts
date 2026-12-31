@@ -15,6 +15,8 @@ const guides = defineCollection({
     description: z.string(),
     group: z.enum(sidebarGroups).optional(),
     order: z.number().optional(),
+    /** The content is on other pages now. The page only keeps its address and anchors. */
+    moved: z.literal(true).optional(),
     /** The file to edit, in the module's repository. Content preparation adds it. */
     source: z.string(),
   }).strict(),

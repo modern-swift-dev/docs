@@ -71,6 +71,11 @@ sidebar also lists every article of the module's DocC catalogs, in the order of 
 topics: "Getting started" articles in `Start`, migration articles in `Guides`, and others
 in `Learn`.
 
+Put a picture (PNG, JPG, WebP, or SVG) beside the guide that shows it, and link to it
+with a relative path and a description: `![A table with three rows](table.png)`. The
+build makes a smaller copy and fails if the file is missing. Keep pictures at twice the size
+at which they appear, at most 1400 pixels wide.
+
 Give a code block a filename with `title`. It appears in a bar above the code:
 
 ````md
@@ -99,6 +104,64 @@ Swift file as a code block with the file's name. An included `.md` file is rende
 allowing an existing tutorial such as `docs/api-generation.md` to remain the
 canonical source. Includes are expanded once; nested include markers are not
 processed. Preparation never edits module Markdown.
+
+## How module guides are organized
+
+A reader learns a module from the website alone. The module's README introduces it, shows
+how to install it and one example, and links to the site for the rest. Mocksmith is the
+model for this structure.
+
+| Group | Holds | Title |
+| --- | --- | --- |
+| `Start` | The overview, and getting started | `Getting started` |
+| `Learn` | Ideas that a reader needs for several tasks, in reading order. DocC articles are here too. | The idea: `Strict mocks and default results` |
+| `Guides` | One task per page, the most common first | The task: `Stub results and errors` |
+| `Reference` | Tables, limits, and what DocC can't show | What it lists: `Stubbing methods` |
+
+Put a page at `documentation/<slug>/index.md`, and set its `group` and `order`. If a DocC
+article already covers an idea, link to it and do not repeat it.
+
+**The overview** has no level-1 heading, because the module header above it has the name.
+It has, in this order:
+
+1. The problem that the module solves, in one or two paragraphs.
+2. The smallest complete example.
+3. `When not to use it`.
+4. `Compared with …`: a table with the platform's own API, or with doing it by hand.
+5. `Next steps`: three or four links.
+
+**A task guide** starts with a level-1 heading that names the task, and one or two sentences
+that say when a reader needs it. Then it shows the declarations that its samples share,
+and one level-2 heading for each step or variant, with a sample. Limits and links to
+related pages come last.
+
+Write plain text and short sentences. Do not write facts that the module header shows, such as
+versions and systems. Use `{{version}}` where a sample needs a version. Do not put
+labels above headings.
+
+**When content moves**, its old address and anchors must still work. Keep the old page, add
+`moved: true` to its frontmatter, and list where each part went. Put an `<a id="…"></a>`
+with the old anchor in front of each entry. A moved page is not in the sidebar or in
+search.
+
+**Samples** are compiled in the module's CI against its current source, so they can't fall
+behind the API. The samples of a page belong together: one can use what the page showed
+before it. Write a fence as ```` ```swift ````, with or without a `title`, and without
+indentation. Two comments, on a line above a sample, change how it is checked:
+
+| Comment | Effect |
+| --- | --- |
+| `<!-- separate example -->` | The next sample starts over |
+| `<!-- not compiled: <reason> -->` | The next sample is skipped, because it is not code to run |
+
+Samples with the title `Package.swift` are parts of a manifest and are skipped too. Each
+module has its own script for the check. Skein's
+`Scripts/check-documentation-examples.sh` compiles each page as one program and suits
+most modules. Mocksmith's `Scripts/test-documentation-samples.py` makes a test target from
+each page and runs it, for modules that need a build plugin or a test runner.
+
+Before you commit, build the site from your checkout with `npm run build`, which also checks
+its links. The published site shows the new guides after the module's next release.
 
 ## Module facts
 

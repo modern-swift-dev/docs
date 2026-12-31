@@ -29,6 +29,11 @@ test("a guide chooses its group and position", () => {
   assert.deepEqual(items.map(({ label }) => label), ["Beta", "Alpha", "Skein"]);
 });
 
+test("a moved page is not listed", () => {
+  const items = navigationFor(module, [guide("index", "Skein"), guide("examples/index", "Examples", { moved: true })], []);
+  assert.deepEqual(items.map(({ label }) => label), ["Overview", "Skein"]);
+});
+
 test("articles that share a label name their source", () => {
   const items = navigationFor(module, [guide("documentation/getting-started/index", "Getting started")], [article("Getting started"), article("Testing"), article("Testing", "SkeinSwiftUI")]);
   assert.deepEqual(items.map(({ label }) => label), ["Getting started", "Getting started (DocC)", "Testing (Skein)", "Testing (SkeinSwiftUI)", "Skein"]);
