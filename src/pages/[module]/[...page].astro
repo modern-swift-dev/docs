@@ -2,7 +2,9 @@
 import { getCollection, getEntry, render, type CollectionEntry } from "astro:content";
 import ModuleHeader from "../../components/ModuleHeader.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { modules, apiURL } from "../../data/modules";
+import { articlesOf } from "../../data/articles";
+import { modules } from "../../data/modules";
+import { guideURL, navigationFor, shortTitle, sidebarGroups } from "../../data/navigation";
 
 export async function getStaticPaths() {
   return (await getCollection("guides")).map((entry) => {
@@ -19,24 +21,20 @@ if (!module) throw new Error(`Unknown module: ${Astro.params.module}`);
 const { Content, headings } = await render(entry);
 const facts = entry.id === `${module.id}/index` ? (await getEntry("facts", module.id))?.data : undefined;
 if (entry.id === `${module.id}/index` && !facts) throw new Error(`Missing facts for ${module.id}`);
-const routeOrder = ["index", "documentation/index", "documentation/getting-started/index", "examples/index"];
-const rank = (guide: CollectionEntry<"guides">) => {
-  const index = routeOrder.indexOf(guide.id.slice(module.id.length + 1));
-  return index < 0 ? routeOrder.length : index;
-};
 const guides = (await getCollection("guides"))
   .filter((guide) => guide.id.startsWith(`${module.id}/`))
-  .sort((left, right) => rank(left) - rank(right) || left.id.localeCompare(right.id));
-const guideURL = (guide: CollectionEntry<"guides">) => `/docs/${guide.id.replace(/\/index$/, "")}/`;
+  .map((guide) => ({ id: guide.id, ...guide.data }));
+const navigation = navigationFor(module, guides, await articlesOf(module));
+const title = entry.id === `${module.id}/index` ? "Overview" : shortTitle(entry.data.title, module);
 ---
-<BaseLayout title={entry.data.title} description={entry.data.description} module={module}>
+<BaseLayout title={`${title} · ${module.name}`} description={entry.data.description} module={module}>
   <div class="page-shell docs-grid">
     <aside class="sidebar" aria-label={`${module.name} documentation`}>
       <a class="module-name" href={`/docs/${module.id}/`}>{module.name}</a>
-      <p class="sidebar-label">Guides</p>
-      <nav>{guides.map((guide) => <a href={guideURL(guide)} aria-current={entry.id === guide.id ? "page" : undefined}>{guide.id === `${module.id}/index` ? "Overview" : guide.data.title.replace(new RegExp(`\\s*[|·]\\s*${module.name}$`), "")}</a>)}</nav>
-      <p class="sidebar-label">API reference</p>
-      <nav>{module.api.map((api) => <a href={apiURL(module, api)}>{api.target}<span aria-hidden="true">↗</span></a>)}</nav>
+      {sidebarGroups.map((group) => ({ group, items: navigation.filter((item) => item.group === group) })).filter(({ items }) => items.length).map(({ group, items }) => <>
+        <p class="sidebar-label" id={`sidebar-${group}`}>{group}</p>
+        <nav aria-labelledby={`sidebar-${group}`}>{items.map((item) => <a href={item.url} aria-current={item.url === guideURL(entry.id) ? "page" : undefined}>{item.label}</a>)}</nav>
+      </>)}
       <a class="source-link" href={`https://github.com/modern-swift-dev/${module.id}/tree/main/Documentation/Site`}>View guide sources ↗</a>
     </aside>
     <article class="guide">

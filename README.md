@@ -63,6 +63,14 @@ description: "Install the library and build your first example."
 # Getting started
 ```
 
+The sidebar has four groups: `Start`, `Learn`, `Guides`, and `Reference`. Add `group` and
+`order` (a number) to the frontmatter to place a page. Without them, the overview,
+getting started, and examples pages are in `Start`, a page at the address of an API
+reference is in `Reference`, and other pages are in `Guides`. The
+sidebar also lists every article of the module's DocC catalogs, in the order of its
+topics: "Getting started" articles in `Start`, migration articles in `Guides`, and others
+in `Learn`.
+
 Use normal Markdown for headings, tables, links, and fenced code. Existing
 explicit HTML anchor IDs remain supported. Site links start with
 `/docs/<module>/`.
@@ -101,6 +109,7 @@ An overview without a level-1 heading uses the module's name as its title.
 - `src/pages/index.astro`: the themed root page and module directory.
 - `src/pages/[module]/[...page].astro`: shared guide layout and navigation.
 - `src/components/ModuleHeader.astro`: the header of every module overview.
+- `src/data/navigation.ts`: the sidebar groups and the order of pages.
 - `src/data/modules.ts`: typed registry of modules and API targets.
 - `scripts/`: content preparation, DocC generation, assembly, preview, and validation.
 

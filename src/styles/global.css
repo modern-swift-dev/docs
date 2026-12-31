@@ -57,8 +57,10 @@ body { margin: 0; font-family: var(--font-sans); }
 .sidebar, .on-this-page { position: sticky; top: 2rem; font-size: .85rem; max-height: calc(100vh - 4rem); overflow-y: auto; }
 .module-name { font-size: 1.15rem; font-weight: 700; letter-spacing: -.025em; }
 .sidebar-label { margin: 1.8rem 0 .6rem; text-transform: uppercase; letter-spacing: .12em; font-size: .65rem; font-weight: 700; color: var(--color-muted); }
-.sidebar nav, .on-this-page nav { display: grid; gap: .25rem; }
-.sidebar nav a { padding: .5rem .65rem; margin-left: -.65rem; border-radius: .5rem; display: flex; justify-content: space-between; gap: .5rem; line-height: 1.5; }
+.sidebar nav, .on-this-page nav { display: grid; gap: .1rem; }
+.sidebar { margin-left: -.65rem; }
+.sidebar > :not(nav) { margin-left: .65rem; }
+.sidebar nav a { padding: .35rem .65rem; border-radius: .5rem; display: flex; justify-content: space-between; gap: .5rem; line-height: 1.5; }
 .sidebar a[aria-current=page] { background: #e0f2fe; color: #075985; font-weight: 600; }
 .source-link { display: block; border-top: 1px solid #dce9ee; padding-top: 1.1rem; margin-top: 1.7rem; color: var(--color-muted); font-size: .75rem; }
 .on-this-page .sidebar-label { margin-top: 0; }
