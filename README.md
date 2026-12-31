@@ -130,6 +130,14 @@ blocks are dark in both.
 - `src/data/modules.ts`: typed registry of modules and API targets.
 - `scripts/`: content preparation, DocC generation, assembly, preview, and validation.
 
+Every DocC page has a header that links to its module and the home page. Assembly
+adds it to the finished pages (`scripts/docc-header.ts`) as the `custom-header`
+template that DocC's own page code looks for. DocC's
+`--experimental-enable-custom-templates` option adds the same template, but only from
+a `header.html` in each catalog. Several modules have no catalog, and a change would
+need a release of every module. Adding it afterwards works the same for the package
+plugin, multi-platform, and merged references.
+
 API references cover the API that exists on macOS.
 A module with `platforms` combines the API of each listed platform instead, which
 Xcode builds one by one.

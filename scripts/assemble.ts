@@ -1,6 +1,7 @@
 import { access, cp, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { apiURL, modules } from "../src/data/modules.ts";
+import { addHeader } from "./docc-header.ts";
 import { buildRoot } from "./paths.ts";
 
 await access(resolve(buildRoot, "guides/index.html"));
@@ -13,7 +14,10 @@ for (const module of modules) {
 }
 const staging = await mkdtemp(resolve(buildRoot, "site-"));
 try {
-  for (const module of modules) await cp(resolve(buildRoot, "api", module.id), resolve(staging, module.id), { recursive: true });
+  for (const module of modules) {
+    await cp(resolve(buildRoot, "api", module.id), resolve(staging, module.id), { recursive: true });
+    await addHeader(resolve(staging, module.id), module);
+  }
   // The start page of a DocC archive has no content, so it leads to the reference.
   for (const module of modules.filter((module) => module.mode === "separate")) {
     for (const api of module.api) {
