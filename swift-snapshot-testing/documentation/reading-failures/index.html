@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Find the reference, the new snapshot, and the difference, open them in a diff tool, and keep them on CI."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Read a failed snapshot · SnapshotTesting · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/swift-snapshot-testing/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/swift-snapshot-testing">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="SnapshotTesting documentation"><a class="module-name" href="/docs/swift-snapshot-testing/">SnapshotTesting</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/swift-snapshot-testing/">Overview</a><a href="/docs/swift-snapshot-testing/documentation/getting-started/">Getting started</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/swift-snapshot-testing/documentation/how-snapshots-work/">How a snapshot test works</a><a href="/docs/swift-snapshot-testing/api/snapshottesting/documentation/snapshottesting/integratingwithtestframeworks/">Integrating with test frameworks</a><a href="/docs/swift-snapshot-testing/api/snapshottesting/documentation/snapshottesting/customstrategies/">Defining custom snapshot strategies</a><a href="/docs/swift-snapshot-testing/api/snapshottesting/documentation/snapshottesting/snapshottestingdeprecations/">Deprecations</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/swift-snapshot-testing/documentation/recording-snapshots/">Record and update references</a><a href="/docs/swift-snapshot-testing/documentation/reading-failures/" aria-current="page">Read a failed snapshot</a><a href="/docs/swift-snapshot-testing/documentation/testing-views/">Test views and view controllers</a><a href="/docs/swift-snapshot-testing/documentation/stable-images/">Keep image snapshots stable</a><a href="/docs/swift-snapshot-testing/documentation/text-snapshots/">Test JSON, requests, and other text</a><a href="/docs/swift-snapshot-testing/documentation/inline-snapshots/">Keep snapshots in the test file</a><a href="/docs/swift-snapshot-testing/documentation/swiftui-previews/">Test SwiftUI previews</a><a href="/docs/swift-snapshot-testing/documentation/naming-references/">Name and store references</a><a href="/docs/swift-snapshot-testing/documentation/loading-content/">Test web views and content that loads</a><a href="/docs/swift-snapshot-testing/documentation/custom-dumps/">Compare values as readable text</a><a href="/docs/swift-snapshot-testing/documentation/custom-strategies/">Write a strategy for your own type</a><a href="/docs/swift-snapshot-testing/documentation/moving-from-point-free/">Move from the Point-Free package</a><a href="/docs/swift-snapshot-testing/api/snapshottesting/documentation/snapshottesting/migrationguides/">Migration guides</a><a href="/docs/swift-snapshot-testing/api/snapshottesting/documentation/snapshottesting/migratingto1.17/">Migrating to 1.17</a><a href="/docs/swift-snapshot-testing/api/snapshottesting/documentation/snapshottesting/migratingto1.19/">Migrating to 1.19</a><a href="/docs/swift-snapshot-testing/api/snapshottesting/documentation/snapshottesting/migratingto2.0/">Migrating to 2.0</a><a href="/docs/swift-snapshot-testing/api/snapshottesting/documentation/snapshottesting/migratingto3.0/">Migrating to 3.0</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/swift-snapshot-testing/documentation/strategies/">Strategies by type</a><a href="/docs/swift-snapshot-testing/documentation/settings/">Settings and environment variables</a><a href="/docs/swift-snapshot-testing/documentation/limits/">Limits of image snapshots</a><a href="/docs/swift-snapshot-testing/api/snapshottesting/documentation/snapshottesting/">SnapshotTesting</a><a href="/docs/swift-snapshot-testing/api/snapshotpreviews/documentation/snapshotpreviews/">SnapshotPreviews</a><a href="/docs/swift-snapshot-testing/api/inlinesnapshottesting/documentation/inlinesnapshottesting/">InlineSnapshotTesting</a><a href="/docs/swift-snapshot-testing/api/moderncustomdump/documentation/moderncustomdump/">ModernCustomDump</a><a href="/docs/swift-snapshot-testing/api/snapshottestingcustomdump/documentation/snapshottestingcustomdump/">SnapshotTestingCustomDump</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/swift-snapshot-testing/">SnapshotTesting</a></div><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#images">Images</a><a href="#text">Text</a><a href="#where-the-files-are">Where the files are</a><a href="#open-the-files-in-a-diff-tool">Open the files in a diff tool</a><a href="#keep-the-new-snapshots-of-a-ci-job">Keep the new snapshots of a CI job</a><a href="#other-failures">Other failures</a></nav></details><div class="prose" data-pagefind-body data-title="Read a failed snapshot" data-module="SnapshotTesting" data-package="swift-snapshot-testing" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><h1 id="read-a-failed-snapshot">Read a failed snapshot</h1>
+<p>When a snapshot doesn’t match, the test result says what differs and where both files are. This guide shows how to read it, for images and for text.</p>
+<h2 id="images">Images</h2>
+<p>This is the failure of the card in <a href="/docs/swift-snapshot-testing/documentation/getting-started/">Getting started</a>, after <code>alignment: .leading</code> was removed from its <code>VStack</code>. The test attaches three images to its result:</p>
+<table tabindex="0">
+<thead>
+<tr>
+<th><code>reference.png</code></th>
+<th><code>failure.png</code></th>
+<th><code>difference.png</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="The profile card as it was recorded. The name Blob and the text Online now start at the same left edge." loading="lazy" decoding="async" width="395" height="228" src="/docs/_astro/reference.DEH0E5mD_ZvzR3I.webp"></td>
+<td><img alt="The new profile card. The name Blob is centered above the text Online now." loading="lazy" decoding="async" width="395" height="228" src="/docs/_astro/failure.6-ueZpob_ZNCD14.webp"></td>
+<td><img alt="The difference image. It is black, except for the letters of Blob at their old and new positions." loading="lazy" decoding="async" width="395" height="228" src="/docs/_astro/difference.DdHHkOSF_Z2sv60k.webp"></td>
+</tr>
+</tbody>
+</table>
+<p>In the difference image, a pixel that didn’t change is black. The lighter a pixel is, the more its color changed. Here only the name moved. The symbol, the background, and the second line are the same.</p>
+<p>If the two images have different sizes, the message says so:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Newly-taken snapshot (292x174 pixels at scale 2.0) does not match reference (276x174 pixels at scale 2.0).</span></span></code></pre></figure>
+<p>A different scale often means that the test ran on another simulator than the reference. See <a href="/docs/swift-snapshot-testing/documentation/stable-images/">Keep image snapshots stable</a>.</p>
+<h2 id="text">Text</h2>
+<p>For text, the message contains the lines that changed. A line with <code>−</code> is in the reference, and a line with <code>+</code> is in the new snapshot:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>@@ −1,7 +1,7 @@</span></span>
+<span class="line"><span> {</span></span>
+<span class="line"><span>   "id" : 1,</span></span>
+<span class="line"><span>−  "name" : "Blob",</span></span>
+<span class="line"><span>+  "name" : "Bob",</span></span>
+<span class="line"><span>   "tags" : [</span></span>
+<span class="line"><span>     "admin"</span></span>
+<span class="line"><span>   ]</span></span>
+<span class="line"><span> }</span></span></code></pre></figure>
+<p>The comparison is exact, except for the kind of line ending. If two lines look the same, they can differ in a character that isn’t visible, and the message explains it. The test also attaches the text as <code>difference.patch</code>.</p>
+<h2 id="where-the-files-are">Where the files are</h2>
+<p>The message starts with the paths of the reference and of the new snapshot:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Snapshot does not match reference.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>@−</span></span>
+<span class="line"><span>"file:///…/__Snapshots__/ProfileCardTests/profileCard.1.png"</span></span>
+<span class="line"><span>@+</span></span>
+<span class="line"><span>"file:///…/ProfileCardTests-8497c828/profileCard.1.png"</span></span></code></pre></figure>
+<ul>
+<li><strong>In Xcode</strong>, open the test in the Report navigator to see the attachments.</li>
+<li><strong>With <code>swift test</code></strong>, Swift Testing saves the attachments if you pass a folder that exists: <code>swift test --attachments-path failures</code>.</li>
+</ul>
+<h2 id="open-the-files-in-a-diff-tool">Open the files in a diff tool</h2>
+<p>Instead of the two paths, the message can contain a command for your diff tool. Copy it into a terminal. <code>.ksdiff</code> is for <a href="https://kaleidoscope.app">Kaleidoscope</a>:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> SnapshotTesting</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Testing</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">@Suite</span><span style="color:#F0F6FC">(.</span><span style="color:#D2A8FF">snapshots</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">diffTool</span><span style="color:#F0F6FC">: .ksdiff))</span></span>
+<span class="line"><span style="color:#FF7B72">struct</span><span style="color:#FFA657"> FeatureTests</span><span style="color:#F0F6FC"> {}</span></span></code></pre></figure>
+<p>For another tool, write a closure that gets the path of the reference and the path of the new snapshot:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">extension</span><span style="color:#FFA657"> SnapshotTestingConfiguration.DiffTool</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    static</span><span style="color:#FF7B72"> let</span><span style="color:#F0F6FC"> compare </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> Self</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#A5D6FF">        "compare </span><span style="color:#FF7B72">\"</span><span style="color:#FF7B72">\(</span><span style="color:#79C0FF">$0</span><span style="color:#FF7B72">)</span><span style="color:#FF7B72">\"</span><span style="color:#FF7B72"> \"</span><span style="color:#FF7B72">\(</span><span style="color:#79C0FF">$1</span><span style="color:#FF7B72">)</span><span style="color:#FF7B72">\"</span><span style="color:#A5D6FF"> png: | open -f -a Preview.app"</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<p>SnapshotTesting only prints the command. It doesn’t run it.</p>
+<h2 id="keep-the-new-snapshots-of-a-ci-job">Keep the new snapshots of a CI job</h2>
+<p>By default, a new snapshot that doesn’t match goes to the temporary folder. Choose another folder with the environment variable <code>SNAPSHOT_ARTIFACTS</code>, and upload it at the end of the job:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:#F0F6FC">SNAPSHOT_ARTIFACTS</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">"</span><span style="color:#F0F6FC">$PWD</span><span style="color:#A5D6FF">/artifacts"</span><span style="color:#F0F6FC"> SNAPSHOT_TESTING_RECORD</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">never</span><span style="color:#FFA657"> swift</span><span style="color:#A5D6FF"> test</span></span></code></pre></figure>
+<p>With <code>xcodebuild</code>, write <code>TEST_RUNNER_SNAPSHOT_ARTIFACTS</code> and <code>TEST_RUNNER_SNAPSHOT_TESTING_RECORD</code>.</p>
+<p>The folder has one subfolder for each test file: its name, and a code that keeps files with the same name apart.</p>
+<p>You can also set the folder for one assertion with <code>SnapshotAssertionOptions().savingArtifacts(in:)</code>. Then missing references and the <code>.failed</code> mode don’t write to the references either. The new snapshot goes to that folder instead.</p>
+<h2 id="other-failures">Other failures</h2>
+<table tabindex="0">
+<thead>
+<tr>
+<th>Message</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>No reference was found on disk.</code></td>
+<td>If the snapshot was recorded, check the new file and run the test again. If not, the message says why, for example because recording is off.</td>
+</tr>
+<tr>
+<td><code>Record mode is on.</code></td>
+<td>Turn off the <a href="/docs/swift-snapshot-testing/documentation/recording-snapshots/">record mode</a> <code>.all</code>.</td>
+</tr>
+<tr>
+<td><code>Two different snapshots use the same reference</code></td>
+<td><a href="/docs/swift-snapshot-testing/documentation/naming-references/">Rename one of them</a>.</td>
+</tr>
+<tr>
+<td><code>Failed to serialize … as …</code></td>
+<td>The reference is not an image. A file from Git LFS that was not downloaded is a common reason.</td>
+</tr>
+<tr>
+<td><code>Exceeded timeout of … seconds</code></td>
+<td>See <a href="/docs/swift-snapshot-testing/documentation/loading-content/">Test web views and content that loads</a>.</td>
+</tr>
+</tbody>
+</table>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/swift-snapshot-testing/edit/main/Documentation/Site/documentation/reading-failures/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="prev" href="/docs/swift-snapshot-testing/documentation/recording-snapshots/"><span>Previous</span>Record and update references</a><a rel="next" href="/docs/swift-snapshot-testing/documentation/testing-views/"><span>Next</span>Test views and view controllers</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#images">Images</a><a href="#text">Text</a><a href="#where-the-files-are">Where the files are</a><a href="#open-the-files-in-a-diff-tool">Open the files in a diff tool</a><a href="#keep-the-new-snapshots-of-a-ci-job">Keep the new snapshots of a CI job</a><a href="#other-failures">Other failures</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="swift-snapshot-testing" data-module-name="SnapshotTesting"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>

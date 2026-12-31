@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Update code and stored items from Lockbox 3.x to 4.0."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Migrating from 3.x to 4 · Lockbox · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/lockbox-swift/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/lockbox-swift">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="Lockbox documentation"><a class="module-name" href="/docs/lockbox-swift/">Lockbox</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/lockbox-swift/">Overview</a><a href="/docs/lockbox-swift/documentation/getting-started/">Getting started</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/lockbox-swift/documentation/how-items-are-identified/">How an item is identified</a><a href="/docs/lockbox-swift/documentation/macos-keychains/">Keychains on macOS</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/lockbox-swift/documentation/generic-passwords/">Store generic passwords</a><a href="/docs/lockbox-swift/documentation/internet-passwords/">Store internet passwords</a><a href="/docs/lockbox-swift/documentation/protecting-items/">Control when an item can be read</a><a href="/docs/lockbox-swift/documentation/biometrics/">Protect credentials with biometrics</a><a href="/docs/lockbox-swift/documentation/pin-protected-secrets/">Protect a secret with a PIN</a><a href="/docs/lockbox-swift/documentation/keychain-criteria/">Search and change items with criteria</a><a href="/docs/lockbox-swift/documentation/access-groups/">Share items between apps</a><a href="/docs/lockbox-swift/documentation/local-authentication/">Authenticate the user</a><a href="/docs/lockbox-swift/documentation/migrating-to-4/" aria-current="page">Migrating from 3.x to 4</a><a href="/docs/lockbox-swift/documentation/migrating-to-3/">Migrating from 2.x to 3</a><a href="/docs/lockbox-swift/documentation/migrating-to-2/">Migrating from 1.x to 2</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/lockbox-swift/documentation/platform-limits/">Platform limits</a><a href="/docs/lockbox-swift/documentation/lockbox/documentation/lockbox/">Lockbox</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/lockbox-swift/">Lockbox</a></div><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#access-groups">Access groups</a><a href="#macos-keychains">macOS keychains</a><a href="#internet-passwords">Internet passwords</a><a href="#criteria-on-macos">Criteria on macOS</a></nav></details><div class="prose" data-pagefind-body data-title="Migrating from 3.x to 4" data-module="Lockbox" data-package="lockbox-swift" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><p><a id="content"></a></p>
+<p><a id="update-a-lockbox-3x-app"></a></p>
+<h1 id="migrating-from-3x-to-4">Migrating from 3.x to 4</h1>
+<p>In Lockbox 4, a handle refers to exactly one item. Lockbox 3 handles could also read, overwrite, or remove an item with the same service and account in another access group or, on macOS, in the other keychain. Most code compiles without changes, but a handle may no longer find an item that Lockbox 3 found elsewhere.</p>
+<p><code>KeychainError</code> has a new case, <code>.dataProtectionKeychainRequired</code>, so exhaustive <code>switch</code> statements need updating.</p>
+<h2 id="access-groups">Access groups</h2>
+<p>This affects apps that belong to several keychain access groups or app groups, such as an app that shares credentials with an extension or another app. Nothing changes if your app has only its own group, or if you always pass <code>accessGroup</code>.</p>
+<p>Without an access group, <code>KeychainPassword</code> and <code>BiometricService</code> now use only the app’s default group, where new items go. The default is the first group in the Keychain Sharing entitlement or, without that entitlement, the app’s own identifier.</p>
+<table tabindex="0">
+<thead>
+<tr>
+<th>Without an access group</th>
+<th>Lockbox 3</th>
+<th>Lockbox 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getData()</code>, <code>getString()</code>, <code>hasCredentials</code>, <code>retrieve()</code></td>
+<td>Any group</td>
+<td>Default group</td>
+</tr>
+<tr>
+<td><code>set(data:)</code>, <code>set(string:)</code>, <code>save(username:password:)</code></td>
+<td>Could overwrite an item in any group</td>
+<td>Default group</td>
+</tr>
+<tr>
+<td><code>remove()</code>, <code>forget()</code></td>
+<td>Every group</td>
+<td>Default group</td>
+</tr>
+<tr>
+<td><code>allGenericPassword</code>, <code>allInternetPassword</code>, <code>KeychainCriterion.findAll</code></td>
+<td>Every group</td>
+<td>Every group</td>
+</tr>
+<tr>
+<td><code>create(data:)</code> and <code>createOrUpdate(data:)</code> on criteria</td>
+<td>See below</td>
+<td>Default group</td>
+</tr>
+<tr>
+<td><code>retrieve()</code>, <code>exists()</code>, <code>update(data:)</code>, and <code>delete()</code> on criteria</td>
+<td>Every group</td>
+<td>Every group</td>
+</tr>
+</tbody>
+</table>
+<p>Lockbox 3’s <code>createOrUpdate(data:)</code> created items in the default group, but could update them in any group.</p>
+<p>An app and its extension usually have different default groups. An extension that read the app’s item without naming its group no longer finds it.</p>
+<p>To reach an item in a shared group, name the group, including your team’s prefix:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Lockbox</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> shared </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> KeychainPassword.</span><span style="color:#D2A8FF">generic</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    service</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"com.example.account"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    account</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"person@example.com"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    accessGroup</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"ABCDE12345.com.example.shared"</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> secret </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> try</span><span style="color:#F0F6FC"> shared.</span><span style="color:#D2A8FF">getString</span><span style="color:#F0F6FC">()</span></span></code></pre></figure>
+<p>If you don’t know which group holds an item, list them. Each listed handle keeps to its own item:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">for</span><span style="color:#F0F6FC"> record </span><span style="color:#FF7B72">in</span><span style="color:#FF7B72"> try</span><span style="color:#F0F6FC"> KeychainCriterion.</span><span style="color:#D2A8FF">findAll</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">service</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"com.example.account"</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#D2A8FF">    print</span><span style="color:#F0F6FC">(record.account, record.accessGroup </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "none"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<p>If your app relied on <code>remove()</code> to clear an account from every group, for example at sign-out, remove the account’s item from each one. This also removes it for the other apps in those groups:</p>
+<!-- separate example -->
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Lockbox</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> account </span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF"> "person@example.com"</span></span>
+<span class="line"><span style="color:#FF7B72">for</span><span style="color:#F0F6FC"> record </span><span style="color:#FF7B72">in</span><span style="color:#FF7B72"> try</span><span style="color:#F0F6FC"> KeychainCriterion.</span><span style="color:#D2A8FF">findAll</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">service</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"com.example.account"</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">where</span><span style="color:#F0F6FC"> record.account </span><span style="color:#FF7B72">==</span><span style="color:#F0F6FC"> account {</span></span>
+<span class="line"><span style="color:#FF7B72">    try</span><span style="color:#F0F6FC"> KeychainPassword.</span><span style="color:#D2A8FF">generic</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">        service</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"com.example.account"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">        account</span><span style="color:#F0F6FC">: account,</span></span>
+<span class="line"><span style="color:#D2A8FF">        accessGroup</span><span style="color:#F0F6FC">: record.accessGroup,</span></span>
+<span class="line"><span style="color:#D2A8FF">        synchronizable</span><span style="color:#F0F6FC">: record.synchronizable</span></span>
+<span class="line"><span style="color:#F0F6FC">    ).</span><span style="color:#D2A8FF">remove</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<h3 id="handles-with-incomplete-criteria">Handles with incomplete criteria</h3>
+<p>A handle made with <code>KeychainPassword(criteria:)</code> that leaves out an identifying attribute, such as the account, now refers to the item stored without one. In Lockbox 3 it wrote that item, but could read or remove an item with any account. To work with several items, use a search or the methods on criteria.</p>
+<p>The macOS login keychain has no access groups and ignores the ones you pass.</p>
+<p>To find the default group, Lockbox adds an empty item with the service <code>com.lockbox.default-access-group</code> and removes it. It does this once per launch, when a handle without an access group first needs it.</p>
+<h2 id="macos-keychains">macOS keychains</h2>
+<p>This affects macOS apps signed with a keychain access group. An app without one can use only the login keychain, as before.</p>
+<p>macOS has two keychains. Lockbox 3 didn’t tell Keychain Services when to use only the login keychain, so without <code>useDataProtectionKeychain: true</code> a handle added items to the login keychain, but read, updated, and removed them in both. Lockbox 4 uses exactly one keychain for every call: the data protection keychain with <code>useDataProtectionKeychain: true</code>, and otherwise the login keychain. <code>BiometricService</code> always uses the data protection keychain.</p>
+<h3 id="access-control-and-synchronization">Access control and synchronization</h3>
+<p>The login keychain can’t protect an item with an access-control policy or synchronize it. Lockbox 3 let Keychain Services redirect such items to the data protection keychain, or fail with <code>.missingEntitlement</code> in an app without a keychain access group. In Lockbox 4, every call throws <code>KeychainError.dataProtectionKeychainRequired</code> instead.</p>
+<p>Items saved this way aren’t lost. They’re in the data protection keychain, so select it to find them again:</p>
+<!-- separate example -->
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Lockbox</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> token </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> KeychainPassword.</span><span style="color:#D2A8FF">generic</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    service</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"com.example.session"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    account</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"current"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    synchronizable</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    useDataProtectionKeychain</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">true</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span></code></pre></figure>
+<p>The same goes for any other item that you saved with <code>useDataProtectionKeychain: true</code> and read without it.</p>
+<h3 id="move-from-the-login-keychain-to-the-data-protection-keychain">Move from the login keychain to the data protection keychain</h3>
+<p>Move each item once. The old item is removed only after the new one holds the same secret, so an error in between loses nothing:</p>
+<!-- separate example -->
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Lockbox</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> old </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> KeychainPassword.</span><span style="color:#D2A8FF">generic</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    service</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"com.example.account"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    account</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"person@example.com"</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> new </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> KeychainPassword.</span><span style="color:#D2A8FF">generic</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    service</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"com.example.account"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    account</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"person@example.com"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    useDataProtectionKeychain</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">true</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">if</span><span style="color:#FF7B72"> let</span><span style="color:#F0F6FC"> secret </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> try</span><span style="color:#F0F6FC"> old.</span><span style="color:#D2A8FF">getData</span><span style="color:#F0F6FC">() {</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#FF7B72"> try</span><span style="color:#F0F6FC"> new.</span><span style="color:#D2A8FF">getData</span><span style="color:#F0F6FC">() </span><span style="color:#FF7B72">==</span><span style="color:#79C0FF"> nil</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">        try</span><span style="color:#F0F6FC"> new.</span><span style="color:#79C0FF">set</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">data</span><span style="color:#F0F6FC">: secret)</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#FF7B72">    if</span><span style="color:#FF7B72"> try</span><span style="color:#F0F6FC"> new.</span><span style="color:#D2A8FF">getData</span><span style="color:#F0F6FC">() </span><span style="color:#FF7B72">==</span><span style="color:#F0F6FC"> secret {</span></span>
+<span class="line"><span style="color:#FF7B72">        try</span><span style="color:#F0F6FC"> old.</span><span style="color:#D2A8FF">remove</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<p>If both items exist with different secrets, this keeps both. That can happen when someone goes back to an older version of your app and saves again, so decide which one your app should trust.</p>
+<p>Don’t do this with Lockbox 3: there, <code>old.remove()</code> also removes the new item.</p>
+<h3 id="what-the-login-keychain-ignores">What the login keychain ignores</h3>
+<p>The login keychain accepts these without an error, but they have no effect:</p>
+<ul>
+<li>Accessibility policies, such as <code>.accessibility(.whenUnlockedThisDeviceOnly)</code>.</li>
+<li>Access groups. A query that names one also matches items outside it.</li>
+<li>Criteria that don’t apply to the item class, such as a service on an internet password. A search or <code>delete()</code> then matches more items than you may expect.</li>
+</ul>
+<h2 id="internet-passwords">Internet passwords</h2>
+<p>Lockbox 4 stores a few unusual URLs under another identity, so a handle may no longer find an internet password saved by 3.x:</p>
+<ul>
+<li><strong>Unicode hosts are always stored as Punycode.</strong> This changes URLs with a percent-encoded Unicode host, such as <code>https://b%C3%BCcher.example</code>, and URLs without a scheme that contain a Unicode host.</li>
+<li><strong>URLs without a scheme keep their escapes.</strong> This changes input that combines a bracketed IPv6 host with escapes, such as <code>[::1]/a%5Bb</code>. It now maps like the same input with <code>https://</code>.</li>
+<li><strong>An unreadable path has its own item.</strong> A URL whose path isn’t valid UTF-8, such as <code>/a/%FF</code>, or contains <code>%00</code>, used to read and overwrite the item for <code>/</code>.</li>
+</ul>
+<p><code>KeychainRecord.url</code> is now <code>nil</code> when the URL would lead to another item: one stored without a protocol or a path, or an <code>http</code> or <code>https</code> item stored without a port. To display such a record, use <code>urlHost</code> and its other attributes.</p>
+<h2 id="criteria-on-macos">Criteria on macOS</h2>
+<p><code>update(data:)</code> and <code>delete()</code> on criteria change every match, as documented. In the login keychain, Lockbox 3 changed only the first one. That keychain also holds other apps’ items, so check that your criteria name the item’s service or server.</p>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/lockbox-swift/edit/main/Documentation/Site/documentation/migrating-to-4/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="prev" href="/docs/lockbox-swift/documentation/local-authentication/"><span>Previous</span>Authenticate the user</a><a rel="next" href="/docs/lockbox-swift/documentation/migrating-to-3/"><span>Next</span>Migrating from 2.x to 3</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#access-groups">Access groups</a><a href="#macos-keychains">macOS keychains</a><a href="#internet-passwords">Internet passwords</a><a href="#criteria-on-macos">Criteria on macOS</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="lockbox-swift" data-module-name="Lockbox"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Build the services of a Vapor app with Skein, give each request its own, and release them at shutdown."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Overview · SkeinVapor · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/skein-vapor/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/skein-vapor">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="SkeinVapor documentation"><a class="module-name" href="/docs/skein-vapor/">SkeinVapor</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/skein-vapor/" aria-current="page">Overview</a><a href="/docs/skein-vapor/documentation/getting-started/">Getting started</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/skein-vapor/api/skein-vapor/documentation/skeinvapor/vaporintegration/">Vapor integration</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/skein-vapor/documentation/request-scopes/">Use request scopes</a><a href="/docs/skein-vapor/documentation/shutdown/">Shut down and release resources</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/skein-vapor/api/skein-vapor/documentation/skeinvapor/">SkeinVapor</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/skein-vapor/">SkeinVapor</a></div><header class="module-header"><h1 class="module-title">SkeinVapor</h1><p class="module-summary">Integrate Skein with Vapor applications, request scopes, and asynchronous resource cleanup.</p><ul class="facts" aria-label="Requirements and release"><li><a href="https://github.com/modern-swift-dev/skein-vapor/releases/tag/1.2.0">1.2.0 · December 31, 2026</a></li><li>Swift 6.4</li><li>macOS 15</li><li>Linux</li><li>MIT license</li></ul><figure class="code"><figcaption>Package.swift</figcaption><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">package</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    url</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"https://github.com/modern-swift-dev/skein-vapor.git"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    from</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"1.2.0"</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span></code></pre></figure><p class="module-related"><a href="/docs/how-modules-fit-together/#dependency-injection">How SkeinVapor fits with other modules</a></p></header><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#when-not-to-use-it">When not to use it</a><a href="#compared-with-vapors-storage-and-services">Compared with Vapor’s storage and services</a><a href="#next-steps">Next steps</a></nav></details><div class="prose" data-pagefind-body data-title="SkeinVapor" data-module="SkeinVapor" data-package="skein-vapor" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><p><a id="skeinvapor"></a></p>
+<p>A Vapor app has services that live as long as the app, and others that belong to one request. With Vapor alone, you store each of them yourself, pass each dependency along, and clean them up.</p>
+<p>SkeinVapor connects <a href="/docs/skein-swift/">Skein</a>, a dependency injection library, to Vapor. You register your services once. Routes and middleware ask <code>request.skein</code> for them. Each request gets its own scope, and <code>asyncShutdown()</code> releases what the app holds.</p>
+<p><a id="vapor-integration"></a></p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Skein</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> SkeinVapor</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Vapor</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">struct</span><span style="color:#FFA657"> Greeter</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">Sendable </span><span style="color:#F0F6FC">{</span></span>
+<span class="line"><span style="color:#FF7B72">    func</span><span style="color:#D2A8FF"> greet</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">_</span><span style="color:#F0F6FC"> name: </span><span style="color:#79C0FF">String</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">-&gt;</span><span style="color:#79C0FF"> String</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#A5D6FF">        "Hello, </span><span style="color:#FF7B72">\(</span><span style="color:#A5D6FF">name</span><span style="color:#FF7B72">)</span><span style="color:#A5D6FF">!"</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">@MainActor</span><span style="color:#FF7B72"> let</span><span style="color:#F0F6FC"> services </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> module</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#D2A8FF">    nonisolatedSingle</span><span style="color:#F0F6FC">(Greeter.</span><span style="color:#FF7B72">self</span><span style="color:#F0F6FC">) { </span><span style="color:#79C0FF">_</span><span style="color:#FF7B72"> in</span><span style="color:#D2A8FF"> Greeter</span><span style="color:#F0F6FC">() }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">func</span><span style="color:#D2A8FF"> configure</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">_</span><span style="color:#F0F6FC"> app: Application) </span><span style="color:#FF7B72">async</span><span style="color:#FF7B72"> throws</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    try</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> app.skein.</span><span style="color:#D2A8FF">initialize</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">        services</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F6FC">    app.</span><span style="color:#FF7B72">get</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"hello"</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">":name"</span><span style="color:#F0F6FC">) { request async </span><span style="color:#FF7B72">throws</span><span style="color:#FF7B72"> -&gt;</span><span style="color:#79C0FF"> String</span><span style="color:#FF7B72"> in</span></span>
+<span class="line"><span style="color:#FF7B72">        let</span><span style="color:#F0F6FC"> greeter: Greeter </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> try</span><span style="color:#F0F6FC"> request.skein.</span><span style="color:#FF7B72">get</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#F0F6FC"> greeter.</span><span style="color:#D2A8FF">greet</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">try</span><span style="color:#F0F6FC"> request.parameters.</span><span style="color:#D2A8FF">require</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"name"</span><span style="color:#F0F6FC">))</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<p><a id="installation"></a></p>
+<h2 id="when-not-to-use-it">When not to use it</h2>
+<ul>
+<li><strong>You need another Vapor version.</strong> SkeinVapor requires exactly Vapor 4.122.4. Swift Package Manager can’t resolve an app that asks for a different version.</li>
+<li><strong>You have a few app-wide values.</strong> Vapor’s <code>app.storage</code> is enough for them.</li>
+<li><strong>You need a scope that is not a request.</strong> SkeinVapor creates one scope for each request. It can’t create a scope for a WebSocket connection or a background job.</li>
+<li><strong>You don’t write a Vapor server.</strong> Use <a href="/docs/skein-swift/">Skein</a> alone.</li>
+</ul>
+<h2 id="compared-with-vapors-storage-and-services">Compared with Vapor’s storage and services</h2>
+<table tabindex="0">
+<thead>
+<tr>
+<th></th>
+<th>Vapor storage and services</th>
+<th>SkeinVapor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Register a value</td>
+<td>A <code>StorageKey</code> and an extension for each type</td>
+<td>One line in a Skein module</td>
+</tr>
+<tr>
+<td>Dependencies between services</td>
+<td>You pass them yourself</td>
+<td>A registration asks for what it needs</td>
+</tr>
+<tr>
+<td>One value per request</td>
+<td>You put it in <code>request.storage</code>, for example from a middleware</td>
+<td>Register it in <code>VaporRequestScope</code></td>
+</tr>
+<tr>
+<td>Cleanup when a request ends</td>
+<td>Nothing runs on its own</td>
+<td><a href="/docs/skein-vapor/documentation/request-scopes/#release-a-service-when-the-request-ends"><code>onClose</code></a></td>
+</tr>
+<tr>
+<td>Cleanup at shutdown</td>
+<td><code>onShutdown</code> for each key, in no fixed order</td>
+<td><a href="/docs/skein-vapor/documentation/shutdown/"><code>onClose</code></a>, newest service first</td>
+</tr>
+<tr>
+<td>A missing registration</td>
+<td>Storage returns <code>nil</code>. An unconfigured <code>Application.Service</code> stops the app</td>
+<td>Resolution throws an error. <a href="/docs/skein-vapor/documentation/getting-started/#check-services-at-startup">Startup validation</a> can find it earlier</td>
+</tr>
+</tbody>
+</table>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="/docs/skein-vapor/documentation/getting-started/">Get started</a>: add the packages and resolve a first service.</li>
+<li><a href="/docs/skein-vapor/documentation/request-scopes/">Use request scopes</a>: give each request its own services.</li>
+<li><a href="/docs/skein-vapor/documentation/shutdown/">Shut down and release resources</a>: close services in the right order.</li>
+<li><a href="/docs/skein-swift/">Skein</a>: modules, lifetimes, qualifiers, and concurrency.</li>
+</ul>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/skein-vapor/edit/main/Documentation/Site/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="next" href="/docs/skein-vapor/documentation/getting-started/"><span>Next</span>Getting started</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#when-not-to-use-it">When not to use it</a><a href="#compared-with-vapors-storage-and-services">Compared with Vapor’s storage and services</a><a href="#next-steps">Next steps</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="skein-vapor" data-module-name="SkeinVapor"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Show Markdown with SwiftUI views that you can style, and let people edit it without seeing its syntax."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Overview · MarkdownUI · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/swift-markdown-ui/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/swift-markdown-ui">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="MarkdownUI documentation"><a class="module-name" href="/docs/swift-markdown-ui/">MarkdownUI</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/swift-markdown-ui/" aria-current="page">Overview</a><a href="/docs/swift-markdown-ui/documentation/getting-started/">Getting started</a><a href="/docs/swift-markdown-ui/documentation/editor-getting-started/">Get started with the editor</a><a href="/docs/swift-markdown-ui/documentation/markdownui/gettingstarted/">Getting started (DocC)</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/swift-markdown-ui/documentation/markdownuieditor/markdown-documents/">Markdown documents</a><a href="/docs/swift-markdown-ui/documentation/markdownuieditor/swiftui-editor/">SwiftUI editor</a><a href="/docs/swift-markdown-ui/documentation/markdownuieditor/native-text-views/">Native text views</a><a href="/docs/swift-markdown-ui/documentation/markdownuieditor/commands-and-focus/">Commands and focus</a><a href="/docs/swift-markdown-ui/documentation/markdownuieditor/content-behavior/">Content behavior</a><a href="/docs/swift-markdown-ui/documentation/markdownuieditor/platform-behavior/">Platform behavior</a><a href="/docs/swift-markdown-ui/documentation/markdownuieditor/tables-images-and-html/">Tables, images, and HTML</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/swift-markdown-ui/documentation/built-in-themes/">Choose a built-in theme</a><a href="/docs/swift-markdown-ui/documentation/styling/">Change text and block styles</a><a href="/docs/swift-markdown-ui/documentation/composing-content/">Build Markdown in Swift</a><a href="/docs/swift-markdown-ui/documentation/images/">Show images</a><a href="/docs/swift-markdown-ui/documentation/links/">Handle links</a><a href="/docs/swift-markdown-ui/documentation/tables/">Style tables</a><a href="/docs/swift-markdown-ui/documentation/code-highlighting/">Highlight code</a><a href="/docs/swift-markdown-ui/documentation/long-documents/">Show long or streamed documents</a><a href="/docs/swift-markdown-ui/documentation/editor-options/">Change the editor&#39;s behavior</a><a href="/docs/swift-markdown-ui/documentation/editor-toolbar/">Add your own formatting buttons</a><a href="/docs/swift-markdown-ui/documentation/original-markdownui/">Move from the original MarkdownUI</a><a href="/docs/swift-markdown-ui/documentation/markdownui/migratingtoversion2/">Migrating to MarkdownUI 2</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/swift-markdown-ui/documentation/supported-markdown/">Supported Markdown</a><a href="/docs/swift-markdown-ui/documentation/markdownui/">MarkdownUI</a><a href="/docs/swift-markdown-ui/documentation/markdownuieditor/">MarkdownUIEditor</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/swift-markdown-ui/">MarkdownUI</a></div><header class="module-header"><h1 class="module-title">MarkdownUI</h1><p class="module-summary">Render and edit Markdown in SwiftUI with composable styling.</p><ul class="facts" aria-label="Requirements and release"><li><a href="https://github.com/modern-swift-dev/swift-markdown-ui/releases/tag/3.7.0">3.7.0 · December 31, 2026</a></li><li>Swift 6.4</li><li>iOS 17</li><li>macOS 15</li><li>Mac Catalyst 17</li><li>tvOS 17</li><li>watchOS 10</li><li>visionOS 2</li><li>MIT license</li></ul><figure class="code"><figcaption>Package.swift</figcaption><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">package</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    url</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"https://github.com/modern-swift-dev/swift-markdown-ui.git"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    from</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"3.7.0"</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span></code></pre></figure><p class="module-related"><a href="/docs/how-modules-fit-together/#calder-and-its-forks">How MarkdownUI fits with other modules</a></p></header><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#when-not-to-use-it">When not to use it</a><a href="#compared-with-text-and-attributedstring">Compared with Text and AttributedString</a><a href="#compared-with-the-original-markdownui">Compared with the original MarkdownUI</a><a href="#next-steps">Next steps</a></nav></details><div class="prose" data-pagefind-body data-title="MarkdownUI" data-module="MarkdownUI" data-package="swift-markdown-ui" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><p><a id="markdown-that-belongs-in-swiftui"></a>
+<a id="latest-stable-release"></a>
+<a id="a-swiftui-renderer-with-github-flavored-markdown-at-its-core"></a>
+<a id="the-markdown-people-put-in-real-app-content"></a></p>
+<p>Notes, chat messages, release notes, and help pages often come as Markdown. SwiftUI’s <code>Text</code> understands bold text and links, but it has no headings, lists, tables, code blocks, or images.</p>
+<p>MarkdownUI shows a whole <a href="https://github.github.com/gfm/">GitHub Flavored Markdown</a> document with SwiftUI views. A theme sets how each part looks, and you can replace one style or all of them. A second library, <code>MarkdownUIEditor</code>, lets people <a href="/docs/swift-markdown-ui/documentation/editor-getting-started/">edit Markdown</a> as formatted text.</p>
+<p><a id="start-with-a-markdownview-then-make-it-yours"></a>
+<a id="markdown-in-the-view-hierarchy"></a></p>
+<figure class="code"><figcaption>ReleaseNotesView.swift</figcaption><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> MarkdownUI</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> SwiftUI</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">struct</span><span style="color:#FFA657"> ReleaseNotesView</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">View </span><span style="color:#F0F6FC">{</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> notes </span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF"> """</span></span>
+<span class="line"><span style="color:#A5D6FF">    ## Ship notes</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A5D6FF">    MarkdownUI renders **GitHub Flavored Markdown** in SwiftUI.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A5D6FF">    - [x] Parse the text</span></span>
+<span class="line"><span style="color:#A5D6FF">    - [ ] Choose a theme</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A5D6FF">    | Block | Rendered as |</span></span>
+<span class="line"><span style="color:#A5D6FF">    | --- | --- |</span></span>
+<span class="line"><span style="color:#A5D6FF">    | Table | A grid |</span></span>
+<span class="line"><span style="color:#A5D6FF">    | Code | `monospaced` text |</span></span>
+<span class="line"><span style="color:#A5D6FF">    """</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    var</span><span style="color:#F0F6FC"> body: </span><span style="color:#FF7B72">some</span><span style="color:#F0F6FC"> View {</span></span>
+<span class="line"><span style="color:#D2A8FF">        MarkdownView</span><span style="color:#F0F6FC">(notes)</span></span>
+<span class="line"><span style="color:#F0F6FC">            .</span><span style="color:#D2A8FF">markdownTheme</span><span style="color:#F0F6FC">(.gitHub)</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<p><a id="rendered-result-ship-notes"></a></p>
+<p><img alt="The view from the example: a large heading with a line below it, a paragraph with bold text, a task list with one checked box, and a table with borders" loading="lazy" decoding="async" width="840" height="603" src="/docs/_astro/ship-notes.B1LUtdYS_11LPgh.webp"></p>
+<h2 id="when-not-to-use-it">When not to use it</h2>
+<ul>
+<li><strong>One line with bold text or a link.</strong> <code>Text("Read the **new** [guide](https://example.com)")</code> needs no package.</li>
+<li><strong>The content is HTML.</strong> MarkdownUI shows HTML tags as text, except <code>&lt;br&gt;</code>. Use a web view.</li>
+<li><strong>The content needs syntax outside GitHub Flavored Markdown</strong>, such as footnotes or formulas. See <a href="/docs/swift-markdown-ui/documentation/supported-markdown/">supported Markdown</a>.</li>
+</ul>
+<h2 id="compared-with-text-and-attributedstring">Compared with Text and AttributedString</h2>
+<p>Foundation can parse Markdown too, and <code>Text</code> shows the result:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#D2A8FF">Text</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">try</span><span style="color:#D2A8FF"> AttributedString</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">markdown</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"## Ship notes</span><span style="color:#FF7B72">\n\n</span><span style="color:#A5D6FF">With **bold** text."</span><span style="color:#F0F6FC">))</span></span></code></pre></figure>
+<p><code>Text</code> keeps the inline styles and leaves out everything else. This is the same document as above:</p>
+<p><img alt="The same document in a Text: one paragraph in which the heading, the sentences, the task items, and the table cells follow each other without spaces" loading="lazy" decoding="async" width="840" height="176" src="/docs/_astro/text.BfnFTQCK_Z1eM5XQ.webp"></p>
+<table tabindex="0">
+<thead>
+<tr>
+<th></th>
+<th><code>Text</code> with <code>AttributedString</code></th>
+<th>MarkdownUI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bold, italic, strikethrough, inline code, links</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Headings, lists, quotes, code blocks, tables</td>
+<td>Their text only, without line breaks. Task items keep <code>[x]</code>.</td>
+<td>A view for each</td>
+</tr>
+<tr>
+<td>Images</td>
+<td>Their alternative text</td>
+<td>Loaded from the network, your assets, or your own loader</td>
+</tr>
+<tr>
+<td>Styles</td>
+<td>You change the attributes of each part</td>
+<td><a href="/docs/swift-markdown-ui/documentation/built-in-themes/">Themes</a> and <a href="/docs/swift-markdown-ui/documentation/styling/">styles</a></td>
+</tr>
+<tr>
+<td>Setup</td>
+<td>None</td>
+<td>A package, which uses swift-cmark</td>
+</tr>
+</tbody>
+</table>
+<p>The option <code>.inlineOnlyPreservingWhitespace</code> of <code>AttributedString</code> keeps the line breaks. Signs such as <code>##</code> and <code>|</code> then stay in the text.</p>
+<h2 id="compared-with-the-original-markdownui">Compared with the original MarkdownUI</h2>
+<p>This package is a fork of <a href="https://github.com/gonzalezreal/swift-markdown-ui">gonzalezreal/swift-markdown-ui</a>, which is in maintenance mode. The fork adds an editor, faster updates of long documents, and control over which images load. The original supports older systems. <a href="/docs/swift-markdown-ui/documentation/original-markdownui/">Move from the original MarkdownUI</a> lists what to change.</p>
+<p><a id="start-with-the-pieces-you-will-use"></a></p>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="/docs/swift-markdown-ui/documentation/getting-started/">Get started</a>: add the package and show a first document.</li>
+<li><a href="/docs/swift-markdown-ui/documentation/editor-getting-started/">Get started with the editor</a>: let people write Markdown.</li>
+<li><a href="/docs/swift-markdown-ui/documentation/built-in-themes/">Choose a built-in theme</a>: see the three themes in light and dark mode.</li>
+<li><a href="/docs/swift-markdown-ui/documentation/long-documents/">Show long or streamed documents</a>: keep scrolling and updates fast.</li>
+</ul>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/swift-markdown-ui/edit/main/Documentation/Site/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="next" href="/docs/swift-markdown-ui/documentation/getting-started/"><span>Next</span>Getting started</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#when-not-to-use-it">When not to use it</a><a href="#compared-with-text-and-attributedstring">Compared with Text and AttributedString</a><a href="#compared-with-the-original-markdownui">Compared with the original MarkdownUI</a><a href="#next-steps">Next steps</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="swift-markdown-ui" data-module-name="MarkdownUI"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>

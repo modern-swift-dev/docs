@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Compare the two clients of RoundTrip, and see the same request with each of them."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Choose between HttpClient and RestClient · RoundTrip · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/roundtrip-swift/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/roundtrip-swift">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="RoundTrip documentation"><a class="module-name" href="/docs/roundtrip-swift/">RoundTrip</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/roundtrip-swift/">Overview</a><a href="/docs/roundtrip-swift/documentation/getting-started/">Getting started</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/gettingstarted/">Getting started (DocC)</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/roundtrip-swift/documentation/choosing-a-client/" aria-current="page">Choose between HttpClient and RestClient</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/asyncrequests/">Async requests</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/requestconstruction/">Request construction</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/adapters/">Request adapters</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/multipart/">Multipart uploads</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/downloads/">Downloads</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/websockets/">WebSockets</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/serversenteventsguide/">Server-sent events</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/errorsanddecoding/">Errors and decoding</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/cancellationandconcurrency/">Cancellation and concurrency</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/testing/">Testing with mocked URL loading</a><a href="/docs/roundtrip-swift/api/roundtrip-rest/documentation/roundtriprest/restclientguide/">REST client</a><a href="/docs/roundtrip-swift/api/roundtrip-rest/documentation/roundtriprest/restserversentevents/">Server-sent events with a REST client</a><a href="/docs/roundtrip-swift/api/roundtrip-rest/documentation/roundtriprest/restwebsockets/">WebSockets with a REST client</a><a href="/docs/roundtrip-swift/api/roundtrip-rest/documentation/roundtriprest/errorsanddecoding/">REST errors and decoding</a><a href="/docs/roundtrip-swift/api/roundtrip-rest/documentation/roundtriprest/cancellationandconcurrency/">REST cancellation and concurrency</a><a href="/docs/roundtrip-swift/api/roundtrip-rest/documentation/roundtriprest/testing/">Testing REST clients</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/roundtrip-swift/documentation/rest-requests/">Write requests for a REST client</a><a href="/docs/roundtrip-swift/documentation/paginated-results/">Read paginated results</a><a href="/docs/roundtrip-swift/documentation/refreshing-tokens/">Refresh an access token</a><a href="/docs/roundtrip-swift/documentation/rest-uploads/">Upload files with a REST client</a><a href="/docs/roundtrip-swift/documentation/partial-updates/">Send a partial update</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/migrationfromswiftlibs/">Migrating from SLHttp</a><a href="/docs/roundtrip-swift/api/roundtrip-rest/documentation/roundtriprest/migrationfromswiftlibs/">Migrating from SLREST</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/roundtrip-swift/documentation/linux/">Differences on Linux</a><a href="/docs/roundtrip-swift/documentation/error-cases/">Error cases</a><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/">RoundTrip</a><a href="/docs/roundtrip-swift/api/roundtrip-rest/documentation/roundtriprest/">RoundTripREST</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/roundtrip-swift/">RoundTrip</a></div><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#the-same-request-with-each-client">The same request with each client</a><a href="#what-each-client-does">What each client does</a><a href="#next-steps">Next steps</a></nav></details><div class="prose" data-pagefind-body data-title="Choose between HttpClient and RestClient" data-module="RoundTrip" data-package="roundtrip-swift" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><h1 id="choose-between-httpclient-and-restclient">Choose between HttpClient and RestClient</h1>
+<p>Use <code>RestClient</code> when your app calls an API: many requests that share a base URL, headers, and an access token. Use <code>HttpClient</code> for single requests, and for downloads to a file. An app can use both.</p>
+<h2 id="the-same-request-with-each-client">The same request with each client</h2>
+<p><code>HttpClient</code> sends a complete request and returns the response. You check the status and decode the body.</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Foundation</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> RoundTrip</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> RoundTripREST</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">struct</span><span style="color:#FFA657"> User</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">Decodable </span><span style="color:#F0F6FC">{</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> id: </span><span style="color:#79C0FF">Int</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> name: </span><span style="color:#79C0FF">String</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">func</span><span style="color:#D2A8FF"> loadUser</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">using</span><span style="color:#F0F6FC"> client: HttpClient) </span><span style="color:#FF7B72">async</span><span style="color:#FF7B72"> throws</span><span style="color:#FF7B72"> -&gt;</span><span style="color:#F0F6FC"> User {</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> request </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> URLRequestBuilder</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">string</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"https://example.com/users/42"</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">!</span></span>
+<span class="line"><span style="color:#F0F6FC">        .</span><span style="color:#D2A8FF">addHeader</span><span style="color:#F0F6FC">(.</span><span style="color:#D2A8FF">accept</span><span style="color:#F0F6FC">(.json))</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> response </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> try</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> client.</span><span style="color:#D2A8FF">execute</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">request</span><span style="color:#F0F6FC">: request)</span></span>
+<span class="line"><span style="color:#FF7B72">    try</span><span style="color:#F0F6FC"> response.</span><span style="color:#D2A8FF">checkForStatusCodeValidity</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">validStatusCode</span><span style="color:#F0F6FC">: [</span><span style="color:#79C0FF">200</span><span style="color:#F0F6FC">])</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#FF7B72"> try</span><span style="color:#D2A8FF"> JSONDecoder</span><span style="color:#F0F6FC">().</span><span style="color:#D2A8FF">decode</span><span style="color:#F0F6FC">(User.</span><span style="color:#FF7B72">self</span><span style="color:#F0F6FC">, </span><span style="color:#D2A8FF">from</span><span style="color:#F0F6FC">: response.data </span><span style="color:#FF7B72">??</span><span style="color:#D2A8FF"> Data</span><span style="color:#F0F6FC">())</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<p>With <code>RestClient</code>, a type describes the request. The client gives it the base URL, adds the default headers, checks the status, and decodes the body.</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">struct</span><span style="color:#FFA657"> GetUser</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">URLRequestConvertible </span><span style="color:#F0F6FC">{</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> id: </span><span style="color:#79C0FF">Int</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    func</span><span style="color:#D2A8FF"> buildRequest</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">baseUrl</span><span style="color:#F0F6FC">: URL</span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC">, </span><span style="color:#D2A8FF">encoder</span><span style="color:#F0F6FC"> _: JSONEncoder) </span><span style="color:#FF7B72">throws</span><span style="color:#FF7B72"> -&gt;</span><span style="color:#F0F6FC"> URLRequest {</span></span>
+<span class="line"><span style="color:#FF7B72">        guard</span><span style="color:#FF7B72"> let</span><span style="color:#F0F6FC"> baseUrl </span><span style="color:#FF7B72">else</span><span style="color:#F0F6FC"> { </span><span style="color:#FF7B72">throw</span><span style="color:#F0F6FC"> ApiError.invalidURL }</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#D2A8FF"> URLRequest</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">url</span><span style="color:#F0F6FC">: baseUrl.</span><span style="color:#D2A8FF">appending</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">path</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"users/</span><span style="color:#FF7B72">\(</span><span style="color:#A5D6FF">id</span><span style="color:#FF7B72">)</span><span style="color:#A5D6FF">"</span><span style="color:#F0F6FC">))</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">func</span><span style="color:#D2A8FF"> loadUser</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">using</span><span style="color:#F0F6FC"> client: RestClient) </span><span style="color:#FF7B72">async</span><span style="color:#FF7B72"> throws</span><span style="color:#FF7B72"> -&gt;</span><span style="color:#F0F6FC"> User {</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> result: ApiOperationResult&lt;User&gt; </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> try</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> client.</span><span style="color:#D2A8FF">execute</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">request</span><span style="color:#F0F6FC">: </span><span style="color:#D2A8FF">GetUser</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">id</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">42</span><span style="color:#F0F6FC">))</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#F0F6FC"> result.</span><span style="color:#79C0FF">value</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<h2 id="what-each-client-does">What each client does</h2>
+<table tabindex="0">
+<thead>
+<tr>
+<th></th>
+<th><code>HttpClient</code></th>
+<th><code>RestClient</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Product</td>
+<td><code>RoundTrip</code></td>
+<td><code>RoundTripREST</code></td>
+</tr>
+<tr>
+<td>URL</td>
+<td>Each request has a complete one</td>
+<td>Each request receives the base URL</td>
+</tr>
+<tr>
+<td>Default headers</td>
+<td>None</td>
+<td>From your <code>DefaultHttpHeaderProvider</code></td>
+</tr>
+<tr>
+<td>Unexpected status</td>
+<td>Returned, except for downloads, event streams, and WebSockets</td>
+<td>Thrown, unless it is in <code>validStatusCode</code></td>
+</tr>
+<tr>
+<td>JSON response</td>
+<td>You decode it</td>
+<td>Decoded to the type that you ask for</td>
+</tr>
+<tr>
+<td>Network errors</td>
+<td>The original error, such as <code>URLError</code></td>
+<td>An <code>ApiError</code></td>
+</tr>
+<tr>
+<td>All errors in one place</td>
+<td>No</td>
+<td>The error subject, on Apple platforms</td>
+</tr>
+<tr>
+<td>Expired access token</td>
+<td>You get the <code>401</code></td>
+<td><a href="/docs/roundtrip-swift/documentation/refreshing-tokens/">Refreshed</a>, and the request is sent again</td>
+</tr>
+<tr>
+<td>Uploads</td>
+<td><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/multipart/">Data, files, and multipart forms</a></td>
+<td><a href="/docs/roundtrip-swift/documentation/rest-uploads/">Files and multipart forms</a></td>
+</tr>
+<tr>
+<td>Downloads to a file</td>
+<td><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/downloads/">Yes</a></td>
+<td>No</td>
+</tr>
+<tr>
+<td>Event streams and WebSockets</td>
+<td><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/serversenteventsguide/">Yes</a></td>
+<td><a href="/docs/roundtrip-swift/api/roundtrip-rest/documentation/roundtriprest/restserversentevents/">Yes</a>, with the base URL, headers, and token refresh</td>
+</tr>
+<tr>
+<td>Combine publishers</td>
+<td>Yes, on Apple platforms</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p><code>NetworkService</code>, which <code>RestClient</code> runs on, can download a file with <code>download(url:in:progress:)</code>. That method uses none of the client’s base URL, headers, or token refresh.</p>
+<p>For transfers that go on while an Apple app is in the background, use <a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/downloads/"><code>BackgroundHttpClient</code></a> instead of both.</p>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="/docs/roundtrip-swift/api/roundtrip-rest/documentation/roundtriprest/restclientguide/">Set up a REST client</a>.</li>
+<li><a href="/docs/roundtrip-swift/documentation/rest-requests/">Write requests for a REST client</a>.</li>
+<li><a href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/asyncrequests/">Send async requests with HttpClient</a>.</li>
+</ul>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/roundtrip-swift/edit/main/Documentation/Site/documentation/choosing-a-client/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="prev" href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/gettingstarted/"><span>Previous</span>Getting started (DocC)</a><a rel="next" href="/docs/roundtrip-swift/api/roundtrip/documentation/roundtrip/asyncrequests/"><span>Next</span>Async requests</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#the-same-request-with-each-client">The same request with each client</a><a href="#what-each-client-does">What each client does</a><a href="#next-steps">Next steps</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="roundtrip-swift" data-module-name="RoundTrip"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>

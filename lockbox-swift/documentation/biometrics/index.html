@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Save a username and password that only the enrolled face or fingerprints can read, and handle each failure."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Protect credentials with biometrics · Lockbox · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/lockbox-swift/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/lockbox-swift">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="Lockbox documentation"><a class="module-name" href="/docs/lockbox-swift/">Lockbox</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/lockbox-swift/">Overview</a><a href="/docs/lockbox-swift/documentation/getting-started/">Getting started</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/lockbox-swift/documentation/how-items-are-identified/">How an item is identified</a><a href="/docs/lockbox-swift/documentation/macos-keychains/">Keychains on macOS</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/lockbox-swift/documentation/generic-passwords/">Store generic passwords</a><a href="/docs/lockbox-swift/documentation/internet-passwords/">Store internet passwords</a><a href="/docs/lockbox-swift/documentation/protecting-items/">Control when an item can be read</a><a href="/docs/lockbox-swift/documentation/biometrics/" aria-current="page">Protect credentials with biometrics</a><a href="/docs/lockbox-swift/documentation/pin-protected-secrets/">Protect a secret with a PIN</a><a href="/docs/lockbox-swift/documentation/keychain-criteria/">Search and change items with criteria</a><a href="/docs/lockbox-swift/documentation/access-groups/">Share items between apps</a><a href="/docs/lockbox-swift/documentation/local-authentication/">Authenticate the user</a><a href="/docs/lockbox-swift/documentation/migrating-to-4/">Migrating from 3.x to 4</a><a href="/docs/lockbox-swift/documentation/migrating-to-3/">Migrating from 2.x to 3</a><a href="/docs/lockbox-swift/documentation/migrating-to-2/">Migrating from 1.x to 2</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/lockbox-swift/documentation/platform-limits/">Platform limits</a><a href="/docs/lockbox-swift/documentation/lockbox/documentation/lockbox/">Lockbox</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/lockbox-swift/">Lockbox</a></div><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#check-the-device">Check the device</a><a href="#save-the-credentials">Save the credentials</a><a href="#retrieve-the-credentials">Retrieve the credentials</a><a href="#handle-errors">Handle errors</a><a href="#when-the-enrolled-biometrics-change">When the enrolled biometrics change</a><a href="#check-for-and-remove-credentials">Check for and remove credentials</a><a href="#overlapping-and-cancelled-calls">Overlapping and cancelled calls</a><a href="#limits">Limits</a><a href="#see-also">See also</a></nav></details><div class="prose" data-pagefind-body data-title="Protect credentials with biometrics" data-module="Lockbox" data-package="lockbox-swift" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><h1 id="protect-credentials-with-biometrics">Protect credentials with biometrics</h1>
+<p>Use <code>BiometricService</code> to keep a username and password that the user unlocks with Face ID or Touch ID, for example to sign in again. It works on iOS and macOS.</p>
+<p>Before you start:</p>
+<ul>
+<li>On iOS, add <code>NSFaceIDUsageDescription</code> to your <code>Info.plist</code>.</li>
+<li>On macOS, sign the app with a keychain access group. The credentials live in the <a href="/docs/lockbox-swift/documentation/macos-keychains/">data protection keychain</a>.</li>
+<li>The device needs a passcode and enrolled biometrics.</li>
+<li>Keep another way to sign in.</li>
+</ul>
+<p>The samples on this page use these declarations. <code>signIn</code> and <code>showSignInForm</code> stand for your app’s code.</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> LocalAuthentication</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Lockbox</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">func</span><span style="color:#D2A8FF"> signIn</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">username</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">String</span><span style="color:#F0F6FC">, </span><span style="color:#D2A8FF">password</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">String</span><span style="color:#F0F6FC">) {}</span></span>
+<span class="line"><span style="color:#FF7B72">func</span><span style="color:#D2A8FF"> showSignInForm</span><span style="color:#F0F6FC">() {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> authentication </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> LocalAuthenticationService</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    reason</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"Access your saved credentials"</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> credentials </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> BiometricService</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    service</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"com.example.credentials"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    localAuthenticationService</span><span style="color:#F0F6FC">: authentication</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span></code></pre></figure>
+<p>One service and <code>account</code> hold one username and password. The account is <code>"credentials"</code> unless you pass another.</p>
+<h2 id="check-the-device">Check the device</h2>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">if</span><span style="color:#F0F6FC"> credentials.supportedByDevice </span><span style="color:#FF7B72">&amp;&amp;</span><span style="color:#F0F6FC"> credentials.isProperlyConfigured {</span></span>
+<span class="line"><span style="color:#9198A1">    // Offer biometric sign-in.</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<p><code>isProperlyConfigured</code> is also <code>false</code> during a lockout, and when the user has denied the app access to Face ID.</p>
+<h2 id="save-the-credentials">Save the credentials</h2>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">try</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> credentials.</span><span style="color:#D2A8FF">save</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    username</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"person@example.com"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    password</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"a-secret"</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span></code></pre></figure>
+<p>The user authenticates on every <code>save</code>. <code>save</code> replaces stored credentials: it deletes the old item, then adds the new one. <strong>If adding fails, the old credentials are already gone.</strong></p>
+<h2 id="retrieve-the-credentials">Retrieve the credentials</h2>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">do</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> saved </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> try</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> credentials.</span><span style="color:#D2A8FF">retrieve</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#D2A8FF">    signIn</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">username</span><span style="color:#F0F6FC">: saved.username, </span><span style="color:#D2A8FF">password</span><span style="color:#F0F6FC">: saved.password)</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">catch</span><span style="color:#F0F6FC"> BiometricServiceError.noCredentials, BiometricServiceError.</span><span style="color:#D2A8FF">biometricChanged</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#D2A8FF">    showSignInForm</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">catch</span><span style="color:#F0F6FC"> BiometricServiceError.</span><span style="color:#D2A8FF">cancelled</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#9198A1">    // The user or your app stopped the request.</span></span>
+<span class="line"><span style="color:#F0F6FC">} </span><span style="color:#FF7B72">catch</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#D2A8FF">    showSignInForm</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<p>Every <code>retrieve</code> asks the user to authenticate. A successful call does not unlock the next one. When nothing is stored, or the biometrics changed, <code>retrieve</code> throws before it shows a prompt.</p>
+<p>Printing or logging a <code>Credentials</code> value hides the password. The <code>password</code> property is a plain <code>String</code>: do not log it.</p>
+<h2 id="handle-errors">Handle errors</h2>
+<p>The cases of <code>BiometricServiceError</code>:</p>
+<table tabindex="0">
+<thead>
+<tr>
+<th>Error</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.unsupported</code></td>
+<td>The device has no biometric hardware.</td>
+</tr>
+<tr>
+<td><code>.unconfigured</code></td>
+<td>Nothing is enrolled or paired, or the device has no passcode.</td>
+</tr>
+<tr>
+<td><code>.unavailable</code></td>
+<td>The app can’t use biometrics now, for example because the user denied Face ID. <code>save</code> also throws it when the device does not report its biometric state.</td>
+</tr>
+<tr>
+<td><code>.lockedOut</code></td>
+<td>Too many failed attempts. The credentials are kept. The system ends the lockout after the user enters the passcode.</td>
+</tr>
+<tr>
+<td><code>.noCredentials</code></td>
+<td>Nothing is stored.</td>
+</tr>
+<tr>
+<td><code>.biometricChanged</code></td>
+<td>The stored credentials can’t be used. See below.</td>
+</tr>
+<tr>
+<td><code>.failed</code></td>
+<td>Authentication failed.</td>
+</tr>
+<tr>
+<td><code>.userFallback</code></td>
+<td>The user chose the fallback button. Show your own sign-in.</td>
+</tr>
+<tr>
+<td><code>.cancelled</code></td>
+<td>The user, the system, or your app cancelled.</td>
+</tr>
+<tr>
+<td><code>.underlying</code></td>
+<td>Another error, such as a <code>KeychainError</code>.</td>
+</tr>
+<tr>
+<td><code>.unknown</code></td>
+<td>An error that Local Authentication did not explain.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="when-the-enrolled-biometrics-change">When the enrolled biometrics change</h2>
+<p>The credentials are protected by the biometric set that was enrolled when they were saved. Adding or removing a fingerprint, or enrolling a face again, makes the keychain invalidate them permanently. Lockbox records the biometric state with the credentials, so it detects this before a prompt:</p>
+<ul>
+<li><code>retrieve()</code> throws <code>BiometricServiceError.biometricChanged</code>.</li>
+<li><code>hasCredentials</code> is <code>false</code>.</li>
+<li><code>save(username:password:)</code> replaces the credentials. You don’t need <code>forget()</code> first.</li>
+</ul>
+<p>Sign the user in another way, then save again.</p>
+<p><code>retrieve()</code> also throws <code>.biometricChanged</code> for credentials saved without a recorded state, such as by Lockbox 2, and on a device that does not report its biometric state. Saving again fixes the first case.</p>
+<p>A major OS update can, in rare cases, change the biometric state that the system reports while the enrolled biometrics are the same. Lockbox can’t tell that from a real change.</p>
+<h2 id="check-for-and-remove-credentials">Check for and remove credentials</h2>
+<p><code>hasCredentials</code> and <code>forget()</code> work off the main actor, so both are <code>async</code>. Neither shows a prompt.</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">if</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> credentials.hasCredentials {</span></span>
+<span class="line"><span style="color:#9198A1">    // Offer to unlock.</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> credentials.</span><span style="color:#D2A8FF">forget</span><span style="color:#F0F6FC">()</span></span></code></pre></figure>
+<p><code>forget()</code> reports no error. If <code>hasCredentials</code> is still <code>true</code> afterwards, the removal failed. <code>false</code> does not prove a removal: it is also the answer when the keychain can’t be searched, and for credentials that a biometric change invalidated.</p>
+<h2 id="overlapping-and-cancelled-calls">Overlapping and cancelled calls</h2>
+<p>Calls to <code>save</code> and <code>retrieve</code> on one service run one at a time, in order. Cancelling the task of a call dismisses its prompt, and the call throws <code>.cancelled</code>. A <code>save</code> that is already replacing the item finishes. <code>forget()</code> cancels the unfinished calls of the same service, but not those of other services that use the same item.</p>
+<p>Services can share a <code>LocalAuthenticationService</code>. With your own <code>LocalAuthenticationServiceProtocol</code> type, give each service its own instance.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>Anyone enrolled on the device can read the credentials.</strong> The item accepts the whole biometric set, not one person.</li>
+<li>The device passcode can’t read them.</li>
+<li>They never synchronize and do not move to another device.</li>
+<li>If the user removes the passcode, the system deletes them.</li>
+<li>Keep the default <code>mode</code> of <code>LocalAuthenticationService</code>. With <code>mode: .normal</code>, the prompt still asks for biometrics only, but it is not tied to the item.</li>
+<li>In the simulator, the default mode is <code>.normal</code>, and the service reports Face ID. Test the protection on a device.</li>
+<li>Lockbox does not protect the password after <code>retrieve</code> returns it.</li>
+</ul>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/lockbox-swift/documentation/local-authentication/">Authenticate the user</a>: prompts without stored credentials.</li>
+<li><a href="/docs/lockbox-swift/documentation/lockbox/documentation/lockbox/biometricservice/"><code>BiometricService</code></a> in the API reference</li>
+<li><a href="/docs/lockbox-swift/documentation/lockbox/documentation/lockbox/biometricserviceprotocol/"><code>BiometricServiceProtocol</code></a>: replace the service in tests.</li>
+</ul>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/lockbox-swift/edit/main/Documentation/Site/documentation/biometrics/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="prev" href="/docs/lockbox-swift/documentation/protecting-items/"><span>Previous</span>Control when an item can be read</a><a rel="next" href="/docs/lockbox-swift/documentation/pin-protected-secrets/"><span>Next</span>Protect a secret with a PIN</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#check-the-device">Check the device</a><a href="#save-the-credentials">Save the credentials</a><a href="#retrieve-the-credentials">Retrieve the credentials</a><a href="#handle-errors">Handle errors</a><a href="#when-the-enrolled-biometrics-change">When the enrolled biometrics change</a><a href="#check-for-and-remove-credentials">Check for and remove credentials</a><a href="#overlapping-and-cancelled-calls">Overlapping and cancelled calls</a><a href="#limits">Limits</a><a href="#see-also">See also</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="lockbox-swift" data-module-name="Lockbox"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Name an operation and read its attempts, waits, result, and duration."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Trace what an operation did · TaskLoom · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/taskloom-swift/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/taskloom-swift">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="TaskLoom documentation"><a class="module-name" href="/docs/taskloom-swift/">TaskLoom</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/taskloom-swift/">Overview</a><a href="/docs/taskloom-swift/documentation/getting-started/">Getting started</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/taskloom-swift/documentation/policy-order/">The order of policies</a><a href="/docs/taskloom-swift/api/taskloom/documentation/taskloom/cancellationandretries/">Cancellation and retries</a><a href="/docs/taskloom-swift/api/taskloom/documentation/taskloom/tasklifetimes/">Task lifetimes</a><a href="/docs/taskloom-swift/api/taskloom/documentation/taskloom/combineanddispatch/">Combine and Dispatch</a><a href="/docs/taskloom-swift/api/taskloom/documentation/taskloom/debuggingandtesting/">Debugging and testing</a><a href="/docs/taskloom-swift/api/taskloom/documentation/taskloom/concurrentwork/">Concurrent work</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/taskloom-swift/documentation/retries-and-timeouts/">Retry and time out an operation</a><a href="/docs/taskloom-swift/documentation/concurrency-and-rate-limits/">Limit concurrency and request rate</a><a href="/docs/taskloom-swift/documentation/shared-requests/">Share duplicate requests</a><a href="/docs/taskloom-swift/documentation/latest-request/">Show only the newest result</a><a href="/docs/taskloom-swift/documentation/several-operations/">Run several operations at once</a><a href="/docs/taskloom-swift/documentation/serial-work/">Run writes one at a time</a><a href="/docs/taskloom-swift/documentation/delayed-and-repeating-work/">Run delayed and repeating work</a><a href="/docs/taskloom-swift/documentation/tracing/" aria-current="page">Trace what an operation did</a><a href="/docs/taskloom-swift/documentation/testing-with-manual-clock/">Test with a manual clock</a><a href="/docs/taskloom-swift/documentation/migrating-from-swiftlibs/">Move from SwiftLibs</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/taskloom-swift/api/taskloom/documentation/taskloom/">TaskLoom</a><a href="/docs/taskloom-swift/api/taskloom-testing/documentation/taskloomtesting/">TaskLoomTesting</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/taskloom-swift/">TaskLoom</a></div><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#record-the-events">Record the events</a><a href="#the-events">The events</a><a href="#read-the-log">Read the log</a><a href="#look-at-running-operations-and-wait-for-events">Look at running operations and wait for events</a><a href="#related-pages">Related pages</a></nav></details><div class="prose" data-pagefind-body data-title="Trace what an operation did" data-module="TaskLoom" data-package="taskloom-swift" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><h1 id="trace-what-an-operation-did">Trace what an operation did</h1>
+<p>Use tracing when you need to know why an operation was slow or failed: how many attempts it made, and where it waited.</p>
+<p>The samples use a server that fails on the first call:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> TaskLoom</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Testing</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">struct</span><span style="color:#FFA657"> Unavailable</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">Error </span><span style="color:#F0F6FC">{}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">actor</span><span style="color:#FFA657"> Server</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    private</span><span style="color:#FF7B72"> var</span><span style="color:#F0F6FC"> calls </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    func</span><span style="color:#D2A8FF"> load</span><span style="color:#F0F6FC">() </span><span style="color:#FF7B72">throws</span><span style="color:#FF7B72"> -&gt;</span><span style="color:#79C0FF"> String</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">        calls </span><span style="color:#FF7B72">+=</span><span style="color:#79C0FF"> 1</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> calls </span><span style="color:#FF7B72">==</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">            throw</span><span style="color:#D2A8FF"> Unavailable</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#FF7B72">        return</span><span style="color:#A5D6FF"> "ready"</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<h2 id="record-the-events">Record the events</h2>
+<p>Add <code>traced</code> after the other modifiers, so one trace holds their events. Create the recorder with <code>recordsEvents: true</code> to keep the events.</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> server </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> Server</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> recorder </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> OperationTraceRecorder</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">recordsEvents</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> value </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> try</span><span style="color:#FF7B72"> await</span><span style="color:#D2A8FF"> AsyncOperation</span><span style="color:#F0F6FC"> { </span><span style="color:#FF7B72">try</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> server.</span><span style="color:#D2A8FF">load</span><span style="color:#F0F6FC">() }</span></span>
+<span class="line"><span style="color:#F0F6FC">    .</span><span style="color:#D2A8FF">retry</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">3</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">    .</span><span style="color:#D2A8FF">traced</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"Load status"</span><span style="color:#F0F6FC">, </span><span style="color:#D2A8FF">recorder</span><span style="color:#F0F6FC">: recorder)</span></span>
+<span class="line"><span style="color:#F0F6FC">    .</span><span style="color:#D2A8FF">execute</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> events </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> recorder.</span><span style="color:#D2A8FF">events</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#FF7B72">for</span><span style="color:#F0F6FC"> event </span><span style="color:#FF7B72">in</span><span style="color:#F0F6FC"> events {</span></span>
+<span class="line"><span style="color:#D2A8FF">    print</span><span style="color:#F0F6FC">(event.name, event.kind, event.elapsed)</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D2A8FF">#expect</span><span style="color:#F0F6FC">(value </span><span style="color:#FF7B72">==</span><span style="color:#A5D6FF"> "ready"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#D2A8FF">#expect</span><span style="color:#F0F6FC">(events.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">(\.kind) </span><span style="color:#FF7B72">==</span><span style="color:#F0F6FC"> [.started, .</span><span style="color:#D2A8FF">retrying</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">attempt</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">2</span><span style="color:#F0F6FC">, </span><span style="color:#D2A8FF">delay</span><span style="color:#F0F6FC">: .zero), .succeeded])</span></span></code></pre></figure>
+<p>When the operation fails, <code>execute()</code> throws. Read the events in a <code>catch</code> block then. The last event is <code>failed</code>.</p>
+<p>The recorder keeps every event without a limit. Use it in tests and debugging sessions.</p>
+<h2 id="the-events">The events</h2>
+<table tabindex="0">
+<thead>
+<tr>
+<th>Event</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>started</code></td>
+<td>The operation is about to run</td>
+</tr>
+<tr>
+<td><code>retrying(attempt:delay:)</code></td>
+<td>The next attempt, and the wait before it</td>
+</tr>
+<tr>
+<td><code>waitingForPermit</code></td>
+<td>The operation is about to take a permit or a token, even when one is free</td>
+</tr>
+<tr>
+<td><code>acquiredPermit</code></td>
+<td>The operation got it</td>
+</tr>
+<tr>
+<td><code>permitWaitCancelled</code></td>
+<td>The wait was cancelled</td>
+</tr>
+<tr>
+<td><code>cancellationRequested</code></td>
+<td>The task was cancelled. The operation can still be running.</td>
+</tr>
+<tr>
+<td><code>succeeded</code> or <code>failed</code></td>
+<td>The last event of an execution</td>
+</tr>
+</tbody>
+</table>
+<p>Only <code>limited(by:)</code> and <code>withPermit</code> report the permit events. Events do not contain your results or error messages.</p>
+<h2 id="read-the-log">Read the log</h2>
+<p>Each event also goes to <a href="https://github.com/apple/swift-log">SwiftLog</a>, with the label <code>TaskLoom</code> and the level <code>debug</code>. Set your logging backend to show debug messages to see them.</p>
+<h2 id="look-at-running-operations-and-wait-for-events">Look at running operations and wait for events</h2>
+<p><code>activeOperations()</code> lists the traced operations that have not ended. <code>waitForEvent(matching:)</code> waits for one event, which is useful in tests. <a href="/docs/taskloom-swift/api/taskloom/documentation/taskloom/debuggingandtesting/">Debugging and testing</a> explains both, and the order of events.</p>
+<p>To trace async code that is not an operation, use <code>withOperationTrace(name:operation:)</code>. A traced operation inside another one records the other one as its parent.</p>
+<h2 id="related-pages">Related pages</h2>
+<ul>
+<li><a href="/docs/taskloom-swift/api/taskloom/documentation/taskloom/operationtracerecorder/"><code>OperationTraceRecorder</code></a></li>
+<li><a href="/docs/taskloom-swift/documentation/policy-order/">The order of policies</a>: where to put <code>traced</code>.</li>
+</ul>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/taskloom-swift/edit/main/Documentation/Site/documentation/tracing/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="prev" href="/docs/taskloom-swift/documentation/delayed-and-repeating-work/"><span>Previous</span>Run delayed and repeating work</a><a rel="next" href="/docs/taskloom-swift/documentation/testing-with-manual-clock/"><span>Next</span>Test with a manual clock</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#record-the-events">Record the events</a><a href="#the-events">The events</a><a href="#read-the-log">Read the log</a><a href="#look-at-running-operations-and-wait-for-events">Look at running operations and wait for events</a><a href="#related-pages">Related pages</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="taskloom-swift" data-module-name="TaskLoom"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>

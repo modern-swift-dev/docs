@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Keep entries for the next launch, choose where the files go, and know what happens when a file fails."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Store entries on disk · SwiftStash · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/swift-stash/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/swift-stash">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="SwiftStash documentation"><a class="module-name" href="/docs/swift-stash/">SwiftStash</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/swift-stash/">Overview</a><a href="/docs/swift-stash/documentation/getting-started/">Getting started</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/swift-stash/documentation/storage-engines/">Memory and disk storage</a><a href="/docs/swift-stash/documentation/eviction/">Eviction and expiration</a><a href="/docs/swift-stash/documentation/actor-isolation/">Actor isolation</a><a href="/docs/swift-stash/documentation/clocks/">Clocks and time</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/swift-stash/documentation/reading-and-writing/">Add, read, and remove entries</a><a href="/docs/swift-stash/documentation/fetching-values/">Fetch a value on a miss</a><a href="/docs/swift-stash/documentation/limiting-size/">Limit the size of a cache</a><a href="/docs/swift-stash/documentation/storing-on-disk/" aria-current="page">Store entries on disk</a><a href="/docs/swift-stash/documentation/encrypting-entries-on-disk/">Encrypt entries on disk</a><a href="/docs/swift-stash/documentation/testing/">Test expiration and eviction</a><a href="/docs/swift-stash/documentation/network-time/">Expire entries with network time</a><a href="/docs/swift-stash/documentation/custom-serializers/">Write a serializer</a><a href="/docs/swift-stash/documentation/custom-storage-engines/">Write a storage engine</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/swift-stash/documentation/limits/">Defaults and limits</a><a href="/docs/swift-stash/api/documentation/swiftstash/">SwiftStash</a><a href="/docs/swift-stash/api/swiftstashnetworktime/documentation/swiftstashnetworktime/">SwiftStashNetworkTime</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/swift-stash/">SwiftStash</a></div><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#create-the-cache">Create the cache</a><a href="#choose-a-serializer">Choose a serializer</a><a href="#choose-where-the-files-go">Choose where the files go</a><a href="#use-one-cache-for-each-directory">Use one cache for each directory</a><a href="#set-file-writing-options">Set file writing options</a><a href="#release-memory">Release memory</a><a href="#when-a-file-fails">When a file fails</a><a href="#files-from-earlier-releases">Files from earlier releases</a><a href="#a-complete-program">A complete program</a></nav></details><div class="prose" data-pagefind-body data-title="Store entries on disk" data-module="SwiftStash" data-package="swift-stash" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><h1 id="store-entries-on-disk">Store entries on disk</h1>
+<p>Use <code>DiskStorageEngine</code> when entries must still be there at the next launch. The samples on this page use these declarations:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Foundation</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> SwiftStash</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">struct</span><span style="color:#FFA657"> Profile</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">Codable</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">Sendable </span><span style="color:#F0F6FC">{</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> name: </span><span style="color:#79C0FF">String</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">enum</span><span style="color:#FFA657"> ProfileKey</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">String</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">CacheKey </span><span style="color:#F0F6FC">{</span></span>
+<span class="line"><span style="color:#FF7B72">    case</span><span style="color:#79C0FF"> current</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<h2 id="create-the-cache">Create the cache</h2>
+<p>Give the engine a directory and a serializer. Pass <code>keyType:</code> when the cache keys are not strings, or when you give the engine a directory URL.</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> cache </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> Cache</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    policy</span><span style="color:#F0F6FC">: .</span><span style="color:#D2A8FF">lru</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">threshold</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">7</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> 24</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> 60</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> 60</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#D2A8FF">    storageEngine</span><span style="color:#F0F6FC">: </span><span style="color:#D2A8FF">DiskStorageEngine</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">        directory</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"profiles"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">        keyType</span><span style="color:#F0F6FC">: ProfileKey.</span><span style="color:#FF7B72">self</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">        serializer</span><span style="color:#F0F6FC">: JsonDiskStorageSerializer</span><span style="color:#FF7B72">&lt;</span><span style="color:#F0F6FC">Profile</span><span style="color:#FF7B72">&gt;</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">    )</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> cache.</span><span style="color:#D2A8FF">add</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">Profile</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">name</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"Ada"</span><span style="color:#F0F6FC">), </span><span style="color:#D2A8FF">for</span><span style="color:#F0F6FC">: .current)</span></span></code></pre></figure>
+<p>The engine creates the directory when you create the engine. If something removes the directory, the next write creates it again.</p>
+<h2 id="choose-a-serializer">Choose a serializer</h2>
+<table tabindex="0">
+<thead>
+<tr>
+<th>Serializer</th>
+<th>Values</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>JsonDiskStorageSerializer</code></td>
+<td><code>Codable</code> types</td>
+<td>Takes your own <code>JSONEncoder</code> and <code>JSONDecoder</code></td>
+</tr>
+<tr>
+<td><code>TextDiskStorageSerializer</code></td>
+<td><code>String</code></td>
+<td>UTF-8 by default. Text that the encoding can’t restore exactly is not written.</td>
+</tr>
+<tr>
+<td><a href="/docs/swift-stash/documentation/custom-serializers/">Your own</a></td>
+<td>Any <code>Sendable</code> type</td>
+<td>For images, binary formats, and more</td>
+</tr>
+</tbody>
+</table>
+<p>If you change a type so that stored data no longer decodes, the cache treats those entries as missing and deletes their files.</p>
+<h2 id="choose-where-the-files-go">Choose where the files go</h2>
+<p>With a directory name, the files go in the caches directory of the app, in <code>&lt;bundle identifier&gt;-cache/&lt;directory&gt;</code>. A process without a bundle identifier, such as a command-line tool, uses its process name. The system can purge the caches directory.</p>
+<p>To keep entries where the system does not purge them, or in an app group container, pass a directory URL:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">var</span><span style="color:#F0F6FC"> directory </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> FileManager.default</span></span>
+<span class="line"><span style="color:#F0F6FC">    .</span><span style="color:#D2A8FF">urls</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">for</span><span style="color:#F0F6FC">: .applicationSupportDirectory, </span><span style="color:#D2A8FF">in</span><span style="color:#F0F6FC">: .userDomainMask)[</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">]</span></span>
+<span class="line"><span style="color:#F0F6FC">    .</span><span style="color:#D2A8FF">appendingPathComponent</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"profiles"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> kept </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> Cache</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    storageEngine</span><span style="color:#F0F6FC">: </span><span style="color:#D2A8FF">DiskStorageEngine</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">        directory</span><span style="color:#F0F6FC">: directory,</span></span>
+<span class="line"><span style="color:#D2A8FF">        keyType</span><span style="color:#F0F6FC">: ProfileKey.</span><span style="color:#FF7B72">self</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">        serializer</span><span style="color:#F0F6FC">: JsonDiskStorageSerializer</span><span style="color:#FF7B72">&lt;</span><span style="color:#F0F6FC">Profile</span><span style="color:#FF7B72">&gt;</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">    )</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span></code></pre></figure>
+<p>Device backups include Application Support. To leave the cache out, set <code>isExcludedFromBackup</code> on its directory after you create the engine:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">var</span><span style="color:#F0F6FC"> resourceValues </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> URLResourceValues</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">resourceValues.isExcludedFromBackup </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> true</span></span>
+<span class="line"><span style="color:#FF7B72">try</span><span style="color:#F0F6FC"> directory.</span><span style="color:#D2A8FF">setResourceValues</span><span style="color:#F0F6FC">(resourceValues)</span></span></code></pre></figure>
+<p>A new directory does not keep this setting. Set it at each launch.</p>
+<h2 id="use-one-cache-for-each-directory">Use one cache for each directory</h2>
+<p>Use one live cache for each directory, and share it. A cache does not see what another cache does to its directory. Two caches on one directory can lose each other’s new entries, return old values, or bring back removed entries.</p>
+<p>Creating an engine stops the process when a live engine for the same directory has another key type, value type, serializer type, or encryption key. Each would delete the files of the other. The engine does not detect two engines with the same settings. It also does not detect two serializers of one type with different settings, such as two text encodings, although those delete or misread each other’s entries.</p>
+<p>The engine does not coordinate between processes. Do not let an app and its extension use one directory at the same time.</p>
+<h2 id="set-file-writing-options">Set file writing options</h2>
+<p>Writes are atomic by default. The options that you pass replace the default, so keep <code>.atomic</code> among them:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> protected </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> DiskStorageEngine</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    directory</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"private-profiles"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    keyType</span><span style="color:#F0F6FC">: ProfileKey.</span><span style="color:#FF7B72">self</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    serializer</span><span style="color:#F0F6FC">: JsonDiskStorageSerializer</span><span style="color:#FF7B72">&lt;</span><span style="color:#F0F6FC">Profile</span><span style="color:#FF7B72">&gt;</span><span style="color:#F0F6FC">(),</span></span>
+<span class="line"><span style="color:#D2A8FF">    options</span><span style="color:#F0F6FC">: [.atomic, .completeFileProtection]</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span></code></pre></figure>
+<p>Without <code>.atomic</code>, an interrupted write can leave part of a value on disk. A serializer for text or bytes would accept it as a whole value. <a href="/docs/swift-stash/api/documentation/swiftstash/diskstorageengine/">Writing options</a> also explains <code>.withoutOverwriting</code>.</p>
+<h2 id="release-memory">Release memory</h2>
+<p>A disk cache reads only the entry metadata when you first use it. It reads a value the first time you need it, and keeps it in memory. To release those values, call <code>unloadValues()</code>:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> cache.</span><span style="color:#D2A8FF">unloadValues</span><span style="color:#F0F6FC">()</span></span></code></pre></figure>
+<p>The entries stay on disk, and the cache reads them again on demand. On Apple platforms, the cache also releases them when the system reports memory pressure.</p>
+<h2 id="when-a-file-fails">When a file fails</h2>
+<p>A cache call does not throw when storage fails.</p>
+<table tabindex="0">
+<thead>
+<tr>
+<th>What happens</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Writing an added value fails</td>
+<td>The cache keeps the value in memory only, and deletes the older stored value</td>
+</tr>
+<tr>
+<td>A file is damaged, or its value does not decode</td>
+<td>The engine deletes the file</td>
+</tr>
+<tr>
+<td>A file can’t be read for now, such as a protected file on a locked device</td>
+<td>The file stays. The entry is missing until you add it again or create a new cache.</td>
+</tr>
+<tr>
+<td>The directory can’t be listed</td>
+<td>The cache starts empty, and sees the stored entries only after you create a new cache</td>
+</tr>
+</tbody>
+</table>
+<p>The engine logs write, read, and delete failures. On Apple platforms it uses the unified log, with the subsystem <code>SwiftStash</code>, and marks the details that could reveal cache keys or values as private. Elsewhere it writes only the type of the error to standard error.</p>
+<h2 id="files-from-earlier-releases">Files from earlier releases</h2>
+<p>The current release reads files that earlier releases wrote, and rewrites them in the current format. Earlier releases can’t read the current format. <a href="/docs/swift-stash/documentation/limits/#entry-files">Entry files</a> describes the format.</p>
+<h2 id="a-complete-program">A complete program</h2>
+<figure class="code"><figcaption>main.swift</figcaption><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Foundation</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> SwiftStash</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">private</span><span style="color:#FF7B72"> struct</span><span style="color:#FFA657"> Profile</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">Codable</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">Identifiable</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">Sendable </span><span style="color:#F0F6FC">{</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> id: </span><span style="color:#79C0FF">String</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> displayName: </span><span style="color:#79C0FF">String</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">@main</span><span style="color:#FF7B72"> private</span><span style="color:#FF7B72"> enum</span><span style="color:#FFA657"> DiskCacheExample</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    static</span><span style="color:#FF7B72"> func</span><span style="color:#D2A8FF"> main</span><span style="color:#F0F6FC">() </span><span style="color:#FF7B72">async</span><span style="color:#FF7B72"> throws</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">        let</span><span style="color:#F0F6FC"> directoryName </span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF"> "profile-example"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        let</span><span style="color:#F0F6FC"> storage </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> DiskStorageEngine</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">            directory</span><span style="color:#F0F6FC">: directoryName,</span></span>
+<span class="line"><span style="color:#D2A8FF">            serializer</span><span style="color:#F0F6FC">: JsonDiskStorageSerializer</span><span style="color:#FF7B72">&lt;</span><span style="color:#F0F6FC">Profile</span><span style="color:#FF7B72">&gt;</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">        )</span></span>
+<span class="line"><span style="color:#FF7B72">        let</span><span style="color:#F0F6FC"> cache </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> Cache</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">            policy</span><span style="color:#F0F6FC">: .</span><span style="color:#D2A8FF">lru</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">threshold</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">24</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> 60</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> 60</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#D2A8FF">            storageEngine</span><span style="color:#F0F6FC">: storage</span></span>
+<span class="line"><span style="color:#F0F6FC">        )</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        let</span><span style="color:#F0F6FC"> profile </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> Profile</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">id</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"42"</span><span style="color:#F0F6FC">, </span><span style="color:#D2A8FF">displayName</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"Ada"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> cache.</span><span style="color:#D2A8FF">add</span><span style="color:#F0F6FC">(profile)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">        // Release the value from memory, so the cache reads it from disk again.</span></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> cache.</span><span style="color:#D2A8FF">unloadValues</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#FF7B72"> let</span><span style="color:#F0F6FC"> cachedProfile </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> cache[profile.id] {</span></span>
+<span class="line"><span style="color:#D2A8FF">            print</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"Loaded from disk: </span><span style="color:#FF7B72">\(</span><span style="color:#A5D6FF">cachedProfile.</span><span style="color:#F0F6FC">displayName</span><span style="color:#FF7B72">)</span><span style="color:#A5D6FF">"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<p>To protect the files with your own key, <a href="/docs/swift-stash/documentation/encrypting-entries-on-disk/">encrypt the entries</a>.</p>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/swift-stash/edit/main/Documentation/Site/documentation/storing-on-disk/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="prev" href="/docs/swift-stash/documentation/limiting-size/"><span>Previous</span>Limit the size of a cache</a><a rel="next" href="/docs/swift-stash/documentation/encrypting-entries-on-disk/"><span>Next</span>Encrypt entries on disk</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#create-the-cache">Create the cache</a><a href="#choose-a-serializer">Choose a serializer</a><a href="#choose-where-the-files-go">Choose where the files go</a><a href="#use-one-cache-for-each-directory">Use one cache for each directory</a><a href="#set-file-writing-options">Set file writing options</a><a href="#release-memory">Release memory</a><a href="#when-a-file-fails">When a file fails</a><a href="#files-from-earlier-releases">Files from earlier releases</a><a href="#a-complete-program">A complete program</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="swift-stash" data-module-name="SwiftStash"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>

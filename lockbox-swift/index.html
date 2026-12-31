@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Store passwords and other secrets in the Apple keychain with typed Swift values, and protect them with biometrics or a PIN."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Overview · Lockbox · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/lockbox-swift/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/lockbox-swift">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="Lockbox documentation"><a class="module-name" href="/docs/lockbox-swift/">Lockbox</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/lockbox-swift/" aria-current="page">Overview</a><a href="/docs/lockbox-swift/documentation/getting-started/">Getting started</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/lockbox-swift/documentation/how-items-are-identified/">How an item is identified</a><a href="/docs/lockbox-swift/documentation/macos-keychains/">Keychains on macOS</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/lockbox-swift/documentation/generic-passwords/">Store generic passwords</a><a href="/docs/lockbox-swift/documentation/internet-passwords/">Store internet passwords</a><a href="/docs/lockbox-swift/documentation/protecting-items/">Control when an item can be read</a><a href="/docs/lockbox-swift/documentation/biometrics/">Protect credentials with biometrics</a><a href="/docs/lockbox-swift/documentation/pin-protected-secrets/">Protect a secret with a PIN</a><a href="/docs/lockbox-swift/documentation/keychain-criteria/">Search and change items with criteria</a><a href="/docs/lockbox-swift/documentation/access-groups/">Share items between apps</a><a href="/docs/lockbox-swift/documentation/local-authentication/">Authenticate the user</a><a href="/docs/lockbox-swift/documentation/migrating-to-4/">Migrating from 3.x to 4</a><a href="/docs/lockbox-swift/documentation/migrating-to-3/">Migrating from 2.x to 3</a><a href="/docs/lockbox-swift/documentation/migrating-to-2/">Migrating from 1.x to 2</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/lockbox-swift/documentation/platform-limits/">Platform limits</a><a href="/docs/lockbox-swift/documentation/lockbox/documentation/lockbox/">Lockbox</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/lockbox-swift/">Lockbox</a></div><header class="module-header"><h1 class="module-title">Lockbox</h1><p class="module-summary">Typed Keychain access for passwords, credentials, and protected secrets.</p><ul class="facts" aria-label="Requirements and release"><li><a href="https://github.com/modern-swift-dev/lockbox-swift/releases/tag/4.0.1">4.0.1 · December 31, 2026</a></li><li>Swift 6.4</li><li>iOS 18</li><li>macOS 15</li><li>tvOS 18</li><li>watchOS 10</li><li>visionOS 1</li><li>MIT license</li></ul><figure class="code"><figcaption>Package.swift</figcaption><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">package</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    url</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"https://github.com/modern-swift-dev/lockbox-swift.git"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    from</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"4.0.1"</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span></code></pre></figure><p class="module-related"><a href="/docs/how-modules-fit-together/#storage">How Lockbox fits with other modules</a></p></header><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#when-not-to-use-it">When not to use it</a><a href="#compared-with-keychain-services">Compared with Keychain Services</a><a href="#next-steps">Next steps</a></nav></details><div class="prose" data-pagefind-body data-title="Lockbox" data-module="Lockbox" data-package="lockbox-swift" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><p><a id="content"></a>
+<a id="put-keychain-calls-behind-swift-types"></a>
+<a id="latest-release"></a></p>
+<p>Keychain Services is a C API. Each call takes a dictionary of untyped keys and returns a status code. To save a secret, you add an item, then update it if it already exists. A query that leaves out an attribute usually matches any value of it, so a small mistake can read, overwrite, or delete another item.</p>
+<p>Lockbox puts these calls behind Swift types. A <code>KeychainPassword</code> value stands for exactly one item. Two more types protect a secret with the enrolled biometrics, or with a PIN and the Secure Enclave.</p>
+<p><a id="save-read-update-then-remove"></a>
+<a id="save-and-update-one-keychain-record"></a></p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Lockbox</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> password </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> KeychainPassword.</span><span style="color:#D2A8FF">generic</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    service</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"com.example.account"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    account</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"person@example.com"</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">try</span><span style="color:#F0F6FC"> password.</span><span style="color:#79C0FF">set</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">string</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"a-secret"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> savedPassword </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> try</span><span style="color:#F0F6FC"> password.</span><span style="color:#D2A8FF">getString</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#FF7B72">try</span><span style="color:#F0F6FC"> password.</span><span style="color:#D2A8FF">remove</span><span style="color:#F0F6FC">()</span></span></code></pre></figure>
+<p><code>set</code> creates the item, or updates it when it exists. <code>getString</code> returns <code>nil</code> when there is no item.</p>
+<p><a id="built-for-current-apple-platforms"></a></p>
+<h2 id="when-not-to-use-it">When not to use it</h2>
+<ul>
+<li><strong>Your code runs on Linux or another system without Apple’s Security framework.</strong> Lockbox needs that framework.</li>
+<li><strong>You work with keys, certificates, or identities as objects.</strong> Lockbox reads attributes and data. It does not return <code>SecKey</code>, <code>SecCertificate</code>, or <code>SecIdentity</code> values.</li>
+<li><strong>You need a query option that Lockbox has no case for</strong>, such as a persistent reference.</li>
+<li><strong>You need biometrics or a PIN on tvOS, watchOS, or visionOS.</strong> See <a href="/docs/lockbox-swift/documentation/platform-limits/">platform limits</a>.</li>
+<li><strong>The value is not secret.</strong> Use <code>UserDefaults</code> or a file.</li>
+</ul>
+<p><a id="the-parts-of-keychain-services-that-apps-use-every-day"></a>
+<a id="generic-passwords"></a>
+<a id="internet-passwords"></a>
+<a id="typed-queries"></a>
+<a id="biometrics"></a></p>
+<h2 id="compared-with-keychain-services">Compared with Keychain Services</h2>
+<table tabindex="0">
+<thead>
+<tr>
+<th></th>
+<th>Keychain Services</th>
+<th>Lockbox</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A query</td>
+<td>A <code>CFDictionary</code> with <code>kSec…</code> keys</td>
+<td>Typed values and enum cases</td>
+</tr>
+<tr>
+<td>Save or replace a secret</td>
+<td><code>SecItemAdd</code>, then <code>SecItemUpdate</code> after <code>errSecDuplicateItem</code></td>
+<td><code>set(data:)</code> or <code>set(string:)</code></td>
+</tr>
+<tr>
+<td>An attribute that you leave out</td>
+<td>Matches any value, but skips synchronized items</td>
+<td>A password handle matches only the item stored without it</td>
+</tr>
+<tr>
+<td>No access group</td>
+<td>Searches, updates, and deletes cover every group of the app</td>
+<td>A password handle uses only the app’s default group</td>
+</tr>
+<tr>
+<td>No macOS keychain named</td>
+<td>Adds to the login keychain, but searches, updates, and deletes in both</td>
+<td>Every call uses exactly one keychain</td>
+</tr>
+<tr>
+<td>Errors</td>
+<td>An <code>OSStatus</code> number</td>
+<td><code>KeychainError</code>, with typed <code>throws</code></td>
+</tr>
+<tr>
+<td>Biometric sign-in</td>
+<td>You write the access control, the prompt, and the check for changed enrollment</td>
+<td><code>BiometricService</code></td>
+</tr>
+<tr>
+<td>A secret behind your app’s PIN</td>
+<td>You write it with a Secure Enclave key</td>
+<td><code>PINProtectedSecret</code></td>
+</tr>
+</tbody>
+</table>
+<p>The searches and bulk changes of <a href="/docs/lockbox-swift/documentation/keychain-criteria/"><code>KeychainCriterion</code></a> follow Keychain Services: they match any value of an attribute that you leave out, except that they skip synchronized items.</p>
+<p>Lockbox calls Keychain Services for every item. The system still enforces the protection, and its limits still apply.</p>
+<p><a id="read-the-source-before-you-store-a-secret"></a></p>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="/docs/lockbox-swift/documentation/getting-started/">Get started</a>: add the package and store a first secret.</li>
+<li><a href="/docs/lockbox-swift/documentation/how-items-are-identified/">How an item is identified</a>: which item a handle reads and writes.</li>
+<li><a href="/docs/lockbox-swift/documentation/biometrics/">Protect credentials with biometrics</a> or <a href="/docs/lockbox-swift/documentation/pin-protected-secrets/">protect a secret with a PIN</a>.</li>
+</ul>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/lockbox-swift/edit/main/Documentation/Site/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="next" href="/docs/lockbox-swift/documentation/getting-started/"><span>Next</span>Getting started</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#when-not-to-use-it">When not to use it</a><a href="#compared-with-keychain-services">Compared with Keychain Services</a><a href="#next-steps">Next steps</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="lockbox-swift" data-module-name="Lockbox"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>

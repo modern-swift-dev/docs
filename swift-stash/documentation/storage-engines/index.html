@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Compare the memory and disk storage engines, and pick the one your values need."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Memory and disk storage · SwiftStash · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/swift-stash/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/swift-stash">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="SwiftStash documentation"><a class="module-name" href="/docs/swift-stash/">SwiftStash</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/swift-stash/">Overview</a><a href="/docs/swift-stash/documentation/getting-started/">Getting started</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/swift-stash/documentation/storage-engines/" aria-current="page">Memory and disk storage</a><a href="/docs/swift-stash/documentation/eviction/">Eviction and expiration</a><a href="/docs/swift-stash/documentation/actor-isolation/">Actor isolation</a><a href="/docs/swift-stash/documentation/clocks/">Clocks and time</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/swift-stash/documentation/reading-and-writing/">Add, read, and remove entries</a><a href="/docs/swift-stash/documentation/fetching-values/">Fetch a value on a miss</a><a href="/docs/swift-stash/documentation/limiting-size/">Limit the size of a cache</a><a href="/docs/swift-stash/documentation/storing-on-disk/">Store entries on disk</a><a href="/docs/swift-stash/documentation/encrypting-entries-on-disk/">Encrypt entries on disk</a><a href="/docs/swift-stash/documentation/testing/">Test expiration and eviction</a><a href="/docs/swift-stash/documentation/network-time/">Expire entries with network time</a><a href="/docs/swift-stash/documentation/custom-serializers/">Write a serializer</a><a href="/docs/swift-stash/documentation/custom-storage-engines/">Write a storage engine</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/swift-stash/documentation/limits/">Defaults and limits</a><a href="/docs/swift-stash/api/documentation/swiftstash/">SwiftStash</a><a href="/docs/swift-stash/api/swiftstashnetworktime/documentation/swiftstashnetworktime/">SwiftStashNetworkTime</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/swift-stash/">SwiftStash</a></div><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#keep-entries-in-memory">Keep entries in memory</a><a href="#keep-entries-on-disk">Keep entries on disk</a><a href="#store-entries-somewhere-else">Store entries somewhere else</a></nav></details><div class="prose" data-pagefind-body data-title="Memory and disk storage" data-module="SwiftStash" data-package="swift-stash" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><h1 id="memory-and-disk-storage">Memory and disk storage</h1>
+<p>A cache always knows its entries and their age. Its storage engine decides where their values are. Pick the engine when you create the cache.</p>
+<table tabindex="0">
+<thead>
+<tr>
+<th></th>
+<th><code>MemoryStorageEngine</code></th>
+<th><code>DiskStorageEngine</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>After the app restarts</td>
+<td>The cache is empty</td>
+<td>The cache loads the stored entries</td>
+</tr>
+<tr>
+<td>Your value type needs</td>
+<td><code>Sendable</code></td>
+<td><code>Sendable</code>, and a serializer</td>
+</tr>
+<tr>
+<td>Values in memory</td>
+<td>All of them, until their entries leave the cache</td>
+<td>Each one after its first use. The cache can release them.</td>
+</tr>
+<tr>
+<td>When memory is low</td>
+<td>The values stay</td>
+<td>On Apple platforms, the cache releases the values that are on disk</td>
+</tr>
+<tr>
+<td>What can fail</td>
+<td>Nothing</td>
+<td>A write or a read of a file</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>Not available</td>
+<td>Optional, with your encryption key</td>
+</tr>
+<tr>
+<td>Setup</td>
+<td>None</td>
+<td>A directory and a serializer</td>
+</tr>
+</tbody>
+</table>
+<p>Use <strong>memory storage</strong> when you can get each value again at little cost, or when a value must not reach the disk.</p>
+<p>Use <strong>disk storage</strong> when getting a value again is slow or costs network data, so that the next launch should have it. It also helps with large values, because the cache reads each one when you need it, and can release it again.</p>
+<h2 id="keep-entries-in-memory">Keep entries in memory</h2>
+<p><code>MemoryStorageEngine</code> stores nothing. Entries last until something removes them, or until you release the cache.</p>
+<figure class="code"><figcaption>main.swift</figcaption><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> SwiftStash</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">private</span><span style="color:#FF7B72"> struct</span><span style="color:#FFA657"> Article</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">Identifiable</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">Sendable </span><span style="color:#F0F6FC">{</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> id: ArticleKey</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> title: </span><span style="color:#79C0FF">String</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">private</span><span style="color:#FF7B72"> enum</span><span style="color:#FFA657"> ArticleKey</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">String</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">CacheKey </span><span style="color:#F0F6FC">{</span></span>
+<span class="line"><span style="color:#FF7B72">    case</span><span style="color:#79C0FF"> concurrency</span></span>
+<span class="line"><span style="color:#FF7B72">    case</span><span style="color:#79C0FF"> actors</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">@main</span><span style="color:#FF7B72"> private</span><span style="color:#FF7B72"> enum</span><span style="color:#FFA657"> MemoryCacheExample</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    static</span><span style="color:#FF7B72"> func</span><span style="color:#D2A8FF"> main</span><span style="color:#F0F6FC">() </span><span style="color:#FF7B72">async</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">        let</span><span style="color:#F0F6FC"> storage </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> MemoryStorageEngine</span><span style="color:#FF7B72">&lt;</span><span style="color:#F0F6FC">ArticleKey, Article</span><span style="color:#FF7B72">&gt;</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#FF7B72">        let</span><span style="color:#F0F6FC"> cache </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> Cache</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">            policy</span><span style="color:#F0F6FC">: .</span><span style="color:#D2A8FF">lru</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">threshold</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">10</span><span style="color:#FF7B72"> *</span><span style="color:#79C0FF"> 60</span><span style="color:#F0F6FC">),</span></span>
+<span class="line"><span style="color:#D2A8FF">            storageEngine</span><span style="color:#F0F6FC">: storage</span></span>
+<span class="line"><span style="color:#F0F6FC">        )</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> cache.</span><span style="color:#D2A8FF">add</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">Article</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">id</span><span style="color:#F0F6FC">: .concurrency, </span><span style="color:#D2A8FF">title</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"A tour of Swift concurrency"</span><span style="color:#F0F6FC">))</span></span>
+<span class="line"><span style="color:#FF7B72">        await</span><span style="color:#F0F6FC"> cache.</span><span style="color:#D2A8FF">add</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">Article</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">id</span><span style="color:#F0F6FC">: .actors, </span><span style="color:#D2A8FF">title</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"Protecting state with actors"</span><span style="color:#F0F6FC">))</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#FF7B72"> let</span><span style="color:#F0F6FC"> article </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> cache[.concurrency] {</span></span>
+<span class="line"><span style="color:#D2A8FF">            print</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"Read: </span><span style="color:#FF7B72">\(</span><span style="color:#A5D6FF">article.</span><span style="color:#F0F6FC">title</span><span style="color:#FF7B72">)</span><span style="color:#A5D6FF">"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        let</span><span style="color:#F0F6FC"> remainingCount </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> await</span><span style="color:#F0F6FC"> cache.</span><span style="color:#D2A8FF">evictUntil</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">maxCount</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#D2A8FF">        print</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"Entries after eviction: </span><span style="color:#FF7B72">\(</span><span style="color:#A5D6FF">remainingCount</span><span style="color:#FF7B72">)</span><span style="color:#A5D6FF">"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<p>The values of this example are <code>Identifiable</code>, and their ID has the type of the cache key. <code>add(_:)</code> then uses the ID as the cache key.</p>
+<h2 id="keep-entries-on-disk">Keep entries on disk</h2>
+<p><code>DiskStorageEngine</code> writes each entry to its own file. A serializer converts your values to bytes and back.</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> SwiftStash</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">struct</span><span style="color:#FFA657"> Profile</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">Codable</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">Sendable </span><span style="color:#F0F6FC">{</span></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> name: </span><span style="color:#79C0FF">String</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> cache </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> Cache</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    storageEngine</span><span style="color:#F0F6FC">: </span><span style="color:#D2A8FF">DiskStorageEngine</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">        directory</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"profiles"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">        serializer</span><span style="color:#F0F6FC">: JsonDiskStorageSerializer</span><span style="color:#FF7B72">&lt;</span><span style="color:#F0F6FC">Profile</span><span style="color:#FF7B72">&gt;</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">    )</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">await</span><span style="color:#F0F6FC"> cache.</span><span style="color:#D2A8FF">add</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">Profile</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">name</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"Ada"</span><span style="color:#F0F6FC">), </span><span style="color:#D2A8FF">for</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"current-user"</span><span style="color:#F0F6FC">)</span></span></code></pre></figure>
+<p>A stored entry still expires. The default threshold of 300 seconds applies to disk storage too, so give a disk cache a threshold that covers the time between two launches.</p>
+<p><a href="/docs/swift-stash/documentation/storing-on-disk/">Store entries on disk</a> covers serializers, the location of the files, and failures.</p>
+<h2 id="store-entries-somewhere-else">Store entries somewhere else</h2>
+<p>To use another kind of storage, <a href="/docs/swift-stash/documentation/custom-storage-engines/">write a storage engine</a>.</p>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/swift-stash/edit/main/Documentation/Site/documentation/storage-engines/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="prev" href="/docs/swift-stash/documentation/getting-started/"><span>Previous</span>Getting started</a><a rel="next" href="/docs/swift-stash/documentation/eviction/"><span>Next</span>Eviction and expiration</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#keep-entries-in-memory">Keep entries in memory</a><a href="#keep-entries-on-disk">Keep entries on disk</a><a href="#store-entries-somewhere-else">Store entries somewhere else</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="swift-stash" data-module-name="SwiftStash"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>

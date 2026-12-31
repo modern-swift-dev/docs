@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Pin, center, and size UIKit and AppKit views with short helpers."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Write Auto Layout constraints · Calder · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/calder-swiftui/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/calder-swiftui">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="Calder documentation"><a class="module-name" href="/docs/calder-swiftui/">Calder</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/calder-swiftui/">Overview</a><a href="/docs/calder-swiftui/documentation/getting-started/">Getting started</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/theming/">Theming components</a><a href="/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/paginatedlists/">Paginated lists</a><a href="/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/barcodes/">Scanning and generating barcodes</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/calder-swiftui/documentation/build-a-form/">Build a form</a><a href="/docs/calder-swiftui/documentation/text-and-number-inputs/">Take text, passwords, and numbers</a><a href="/docs/calder-swiftui/documentation/buttons/">Style buttons and toggles</a><a href="/docs/calder-swiftui/documentation/pick-options/">Let people pick options</a><a href="/docs/calder-swiftui/documentation/list-rows-and-cards/">Build list rows, cards, and tiles</a><a href="/docs/calder-swiftui/documentation/status-and-messages/">Show status, messages, and loading states</a><a href="/docs/calder-swiftui/documentation/charts/">Draw charts</a><a href="/docs/calder-swiftui/documentation/markdown/">Show Markdown</a><a href="/docs/calder-swiftui/documentation/adaptive-layouts/">Adapt a layout to the available width</a><a href="/docs/calder-swiftui/documentation/colors/">Create and adjust colors</a><a href="/docs/calder-swiftui/documentation/keyboard/">React to the keyboard</a><a href="/docs/calder-swiftui/documentation/auto-layout/" aria-current="page">Write Auto Layout constraints</a><a href="/docs/calder-swiftui/documentation/pick-photos/">Pick photos or take one</a><a href="/docs/calder-swiftui/documentation/show-a-barcode/">Show a barcode</a><a href="/docs/calder-swiftui/documentation/swift-helpers/">Use the string, date, and number helpers</a><a href="/docs/calder-swiftui/api/calder-stdlib/documentation/calderstdlib/migrationnotes/">Behavior changes and migration (CalderStdLib)</a><a href="/docs/calder-swiftui/api/calder-swiftui/documentation/calderswiftui/migrationnotes/">Behavior changes and migration (CalderSwiftUI)</a><a href="/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/migrationnotes/">Behavior changes and migration (CalderTheme)</a><a href="/docs/calder-swiftui/api/calder-uikit/documentation/calderuikit/migrationnotes/">Behavior changes and migration (CalderUIKit)</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/calder-swiftui/documentation/platform-availability/">Platform availability</a><a href="/docs/calder-swiftui/documentation/package-conflicts/">Packages that can&#39;t be combined</a><a href="/docs/calder-swiftui/api/calder-stdlib/documentation/calderstdlib/">CalderStdLib</a><a href="/docs/calder-swiftui/api/calder-swiftui/documentation/calderswiftui/">CalderSwiftUI</a><a href="/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/">CalderTheme</a><a href="/docs/calder-swiftui/api/calder-uikit/documentation/calderuikit/">CalderUIKit</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/calder-swiftui/">Calder</a></div><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#helpers-for-a-view">Helpers for a view</a><a href="#helpers-for-an-anchor">Helpers for an anchor</a><a href="#spacing-values">Spacing values</a></nav></details><div class="prose" data-pagefind-body data-title="Write Auto Layout constraints" data-module="Calder" data-package="calder-swiftui" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><h1 id="write-auto-layout-constraints">Write Auto Layout constraints</h1>
+<p>In UIKit and AppKit code, <code>NSLayoutConstraint.activate</code> takes a builder. Each helper returns constraints, and the builder activates them together.</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> CalderUIKit</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> UIKit</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">final</span><span style="color:#FF7B72"> class</span><span style="color:#FFA657"> WelcomeViewController</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">UIViewController </span><span style="color:#F0F6FC">{</span></span>
+<span class="line"><span style="color:#FF7B72">    private</span><span style="color:#FF7B72"> let</span><span style="color:#F0F6FC"> titleLabel </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> UILabel</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#FF7B72">    private</span><span style="color:#FF7B72"> let</span><span style="color:#F0F6FC"> startButton </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> UIButton</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">type</span><span style="color:#F0F6FC">: .system)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    override</span><span style="color:#FF7B72"> func</span><span style="color:#D2A8FF"> viewDidLoad</span><span style="color:#F0F6FC">() {</span></span>
+<span class="line"><span style="color:#79C0FF">        super</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">viewDidLoad</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">        titleLabel.</span><span style="color:#79C0FF">text</span><span style="color:#FF7B72"> =</span><span style="color:#A5D6FF"> "Welcome"</span></span>
+<span class="line"><span style="color:#F0F6FC">        startButton.</span><span style="color:#D2A8FF">setTitle</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"Start"</span><span style="color:#F0F6FC">, </span><span style="color:#D2A8FF">for</span><span style="color:#F0F6FC">: .normal)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        for</span><span style="color:#F0F6FC"> subview </span><span style="color:#FF7B72">in</span><span style="color:#F0F6FC"> [titleLabel, startButton] {</span></span>
+<span class="line"><span style="color:#F0F6FC">            subview.translatesAutoresizingMaskIntoConstraints </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> false</span></span>
+<span class="line"><span style="color:#F0F6FC">            view.</span><span style="color:#D2A8FF">addSubview</span><span style="color:#F0F6FC">(subview)</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">        let</span><span style="color:#F0F6FC"> safeArea </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> view.safeAreaLayoutGuide</span></span>
+<span class="line"><span style="color:#F0F6FC">        NSLayoutConstraint.</span><span style="color:#D2A8FF">activate</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">            titleLabel.topAnchor.</span><span style="color:#D2A8FF">eq</span><span style="color:#F0F6FC">(safeArea.topAnchor, </span><span style="color:#D2A8FF">constant</span><span style="color:#F0F6FC">: .spacingLarge)</span></span>
+<span class="line"><span style="color:#F0F6FC">            titleLabel.</span><span style="color:#D2A8FF">pinnedHorizontally</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">to</span><span style="color:#F0F6FC">: safeArea, </span><span style="color:#D2A8FF">margin</span><span style="color:#F0F6FC">: .spacingMedium)</span></span>
+<span class="line"><span style="color:#F0F6FC">            startButton.</span><span style="color:#D2A8FF">centered</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">on</span><span style="color:#F0F6FC">: view)</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<blockquote>
+<p>The helpers don’t change <code>translatesAutoresizingMaskIntoConstraints</code>. Set it to <code>false</code> yourself, as this sample does.</p>
+</blockquote>
+<h2 id="helpers-for-a-view">Helpers for a view</h2>
+<p>A guide is a view or a layout guide, such as <code>safeAreaLayoutGuide</code>.</p>
+<table tabindex="0">
+<thead>
+<tr>
+<th>Helper</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pinned(to:margin:)</code></td>
+<td>The four edges</td>
+</tr>
+<tr>
+<td><code>pinnedHorizontally(to:margin:)</code></td>
+<td>The leading and trailing edges</td>
+</tr>
+<tr>
+<td><code>pinnedVertically(to:margin:)</code></td>
+<td>The top and bottom edges</td>
+</tr>
+<tr>
+<td><code>centered(on:)</code>, <code>centered(on:size:)</code></td>
+<td>The center, and a size if you pass one</td>
+</tr>
+<tr>
+<td><code>size(equals:)</code></td>
+<td>The width and height, from a number, a <code>CGSize</code>, or a guide</td>
+</tr>
+</tbody>
+</table>
+<h2 id="helpers-for-an-anchor">Helpers for an anchor</h2>
+<p><code>eq</code>, <code>leq</code>, and <code>geq</code> compare one anchor with another: equal, at most, and at least. <code>eqAfter</code> and <code>eqBelow</code> use the standard spacing of the system.</p>
+<p>The builder accepts <code>if</code> and <code>else</code>:</p>
+<figure class="code"><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">@MainActor</span><span style="color:#FF7B72"> func</span><span style="color:#D2A8FF"> layOut</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">_</span><span style="color:#F0F6FC"> banner: UIView, </span><span style="color:#D2A8FF">in</span><span style="color:#F0F6FC"> view: UIView, </span><span style="color:#D2A8FF">isWide</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">Bool</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">    NSLayoutConstraint.</span><span style="color:#D2A8FF">activate</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">        banner.topAnchor.</span><span style="color:#D2A8FF">eqBelow</span><span style="color:#F0F6FC">(view.safeAreaLayoutGuide.topAnchor)</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#F0F6FC"> isWide {</span></span>
+<span class="line"><span style="color:#F0F6FC">            banner.widthAnchor.</span><span style="color:#D2A8FF">eq</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">400</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">            banner.centerXAnchor.</span><span style="color:#D2A8FF">eq</span><span style="color:#F0F6FC">(view.centerXAnchor)</span></span>
+<span class="line"><span style="color:#F0F6FC">        } </span><span style="color:#FF7B72">else</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">            banner.</span><span style="color:#D2A8FF">pinnedHorizontally</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">to</span><span style="color:#F0F6FC">: view, </span><span style="color:#D2A8FF">margin</span><span style="color:#F0F6FC">: .spacingMedium)</span></span>
+<span class="line"><span style="color:#F0F6FC">        }</span></span>
+<span class="line"><span style="color:#F0F6FC">    }</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<h2 id="spacing-values">Spacing values</h2>
+<p>These constants of <code>CGFloat</code> also work in SwiftUI, for example as padding.</p>
+<table tabindex="0">
+<thead>
+<tr>
+<th>Name</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.xxxs</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>.xxs</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>.xs</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>.spacingSmall</code></td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>.spacingMedium</code></td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>.spacingLarge</code></td>
+<td>24</td>
+</tr>
+<tr>
+<td><code>.xl</code></td>
+<td>32</td>
+</tr>
+<tr>
+<td><code>.xxl</code></td>
+<td>48</td>
+</tr>
+<tr>
+<td><code>.xxxl</code></td>
+<td>60</td>
+</tr>
+</tbody>
+</table>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/calder-swiftui/edit/main/Documentation/Site/documentation/auto-layout/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="prev" href="/docs/calder-swiftui/documentation/keyboard/"><span>Previous</span>React to the keyboard</a><a rel="next" href="/docs/calder-swiftui/documentation/pick-photos/"><span>Next</span>Pick photos or take one</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#helpers-for-a-view">Helpers for a view</a><a href="#helpers-for-an-anchor">Helpers for an anchor</a><a href="#spacing-values">Spacing values</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="calder-swiftui" data-module-name="Calder"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>

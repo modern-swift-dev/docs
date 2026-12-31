@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Describe each deep link as a Swift type, then build its URL and route incoming URLs to it."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Overview · Pathways · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/pathways-swift/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/pathways-swift">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="Pathways documentation"><a class="module-name" href="/docs/pathways-swift/">Pathways</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/pathways-swift/" aria-current="page">Overview</a><a href="/docs/pathways-swift/documentation/getting-started/">Getting started</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/pathways-swift/documentation/typed-routes/">Typed routes</a><a href="/docs/pathways-swift/documentation/url-routing/">URL routing</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/pathways-swift/documentation/encode-and-decode/">Encode and decode routes</a><a href="/docs/pathways-swift/documentation/swiftui/">Open URLs in SwiftUI</a><a href="/docs/pathways-swift/documentation/query-fields/">Add query fields to a route</a><a href="/docs/pathways-swift/documentation/request-parameters/">Read query and fragment parameters</a><a href="/docs/pathways-swift/documentation/custom-scheme-urls/">Route custom-scheme URLs</a><a href="/docs/pathways-swift/documentation/hosts-and-schemes/">Choose hosts and schemes</a><a href="/docs/pathways-swift/documentation/path-routes/">Register a path without a model</a><a href="/docs/pathways-swift/documentation/fallback/">Handle URLs that no route handles</a><a href="/docs/pathways-swift/documentation/declining-urls/">Decline a URL</a><a href="/docs/pathways-swift/documentation/async-handlers/">Await work in a handler</a><a href="/docs/pathways-swift/documentation/removing-routes/">Remove routes</a><a href="/docs/pathways-swift/documentation/migrating-to-2/">Migrating to 2.0</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/pathways-swift/documentation/supported-values/">Supported values and limits</a><a href="/docs/pathways-swift/documentation/pathways/">API overview</a><a href="/docs/pathways-swift/documentation/pathways/documentation/pathways/">Pathways</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/pathways-swift/">Pathways</a></div><header class="module-header"><h1 class="module-title">Pathways</h1><p class="module-summary">Encode typed routes as URLs and decode them back into Swift values.</p><ul class="facts" aria-label="Requirements and release"><li><a href="https://github.com/modern-swift-dev/pathways-swift/releases/tag/2.2.0">2.2.0 · December 31, 2026</a></li><li>Swift 6.4</li><li>iOS 16</li><li>macOS 13</li><li>tvOS 16</li><li>watchOS 9</li><li>visionOS 1</li><li>Linux</li><li>MIT license</li></ul><figure class="code"><figcaption>Package.swift</figcaption><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">package</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#D2A8FF">    url</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"https://github.com/modern-swift-dev/pathways-swift.git"</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">    from</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"2.2.0"</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span></span></code></pre></figure></header><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#when-not-to-use-it">When not to use it</a><a href="#compared-with-onopenurl-and-urlcomponents">Compared with onOpenURL and URLComponents</a><a href="#next-steps">Next steps</a></nav></details><div class="prose" data-pagefind-body data-title="Pathways" data-module="Pathways" data-package="pathways-swift" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><p><a id="content"></a>
+<a id="urls-that-keep-their-shape"></a>
+<a id="latest-release"></a>
+<a id="release-heading"></a>
+<a id="add-the-package"></a></p>
+<p>An app that opens a link receives a <code>URL</code>. It must take the path apart, convert each part to the right type, and decide what to show. Code that does this with strings is easy to get wrong. The code that builds links can also drift away from the code that reads them.</p>
+<p>With Pathways, you describe each link as a <code>Codable</code> struct with a path pattern. The same type builds the URL and reads it. A router picks the most specific registration for an incoming URL, decodes the struct, and calls your handler on the main actor.</p>
+<p><a id="define-a-typed-route-and-register-its-handler"></a>
+<a id="one-model-two-url-operations"></a></p>
+<figure class="code"><figcaption>Routes.swift</figcaption><pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#f0f6fc; overflow-x: auto;" tabindex="0" data-language="swift"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Foundation</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#FFA657"> Pathways</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">struct</span><span style="color:#FFA657"> ProductRoute</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">Pathway </span><span style="color:#F0F6FC">{</span></span>
+<span class="line"><span style="color:#FF7B72">    static</span><span style="color:#FF7B72"> let</span><span style="color:#F0F6FC"> pattern </span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF"> "/products/:productID"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">    let</span><span style="color:#F0F6FC"> productID: </span><span style="color:#79C0FF">Int</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">// Build a link.</span></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> path </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> try</span><span style="color:#F0F6FC"> PathwayEncoder.shared.</span><span style="color:#D2A8FF">encode</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">ProductRoute</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">productID</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">42</span><span style="color:#F0F6FC">))</span></span>
+<span class="line"><span style="color:#9198A1">// /products/42</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">// Route a link.</span></span>
+<span class="line"><span style="color:#FF7B72">var</span><span style="color:#F0F6FC"> router </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> PathwayRouter</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">router.</span><span style="color:#D2A8FF">register</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">host</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"example.com"</span><span style="color:#F0F6FC">, ProductRoute.</span><span style="color:#FF7B72">self</span><span style="color:#F0F6FC">) { route, query </span><span style="color:#FF7B72">in</span></span>
+<span class="line"><span style="color:#D2A8FF">    print</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"Open product </span><span style="color:#FF7B72">\(</span><span style="color:#A5D6FF">route.</span><span style="color:#F0F6FC">productID</span><span style="color:#FF7B72">)</span><span style="color:#A5D6FF">"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#D2A8FF">    print</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"Campaign: </span><span style="color:#FF7B72">\(</span><span style="color:#A5D6FF">query[</span><span style="color:#A5D6FF">"campaign"</span><span style="color:#A5D6FF">] </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> "none"</span><span style="color:#FF7B72">)</span><span style="color:#A5D6FF">"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> url </span><span style="color:#FF7B72">=</span><span style="color:#D2A8FF"> URL</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">string</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">"https://example.com/products/42?campaign=summer"</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">!</span></span>
+<span class="line"><span style="color:#FF7B72">if</span><span style="color:#FF7B72"> try</span><span style="color:#FF7B72"> !</span><span style="color:#F0F6FC">router.</span><span style="color:#D2A8FF">handle</span><span style="color:#F0F6FC">(url) {</span></span>
+<span class="line"><span style="color:#D2A8FF">    print</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">"No route for </span><span style="color:#FF7B72">\(</span><span style="color:#A5D6FF">url</span><span style="color:#FF7B72">)</span><span style="color:#A5D6FF">"</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre></figure>
+<h2 id="when-not-to-use-it">When not to use it</h2>
+<ul>
+<li><strong>You have one or two links without values.</strong> A <code>switch</code> on <code>url.path</code> is enough.</li>
+<li><strong>Your links have no fixed shape.</strong> A pattern can’t have optional path segments, and each placeholder matches exactly one path component.</li>
+<li><strong>The data is nested.</strong> A route is a flat struct. <a href="/docs/pathways-swift/documentation/supported-values/">Supported values and limits</a> lists what a field can be.</li>
+<li><strong>You need a navigation system.</strong> Pathways calls your handler. Your app decides how to show the screen.</li>
+</ul>
+<h2 id="compared-with-onopenurl-and-urlcomponents">Compared with <code>onOpenURL</code> and <code>URLComponents</code></h2>
+<p>SwiftUI’s <code>onOpenURL</code> gives you a <code>URL</code> and nothing else. You can read it with <code>URLComponents</code> and compare strings, or pass it to a router.</p>
+<table tabindex="0">
+<thead>
+<tr>
+<th></th>
+<th><code>URLComponents</code> and string matching</th>
+<th>Pathways</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Choose what runs</td>
+<td>You write the conditions, and their order decides</td>
+<td>The <a href="/docs/pathways-swift/documentation/url-routing/#which-registration-wins">most specific registration</a> wins</td>
+</tr>
+<tr>
+<td>Read values</td>
+<td>You convert each string</td>
+<td><code>Codable</code> fills a typed struct</td>
+</tr>
+<tr>
+<td>A value is wrong</td>
+<td>You write each check</td>
+<td>An <a href="/docs/pathways-swift/documentation/encode-and-decode/#handle-errors">error</a> names the key and the value</td>
+</tr>
+<tr>
+<td>Build a link</td>
+<td>You write the path a second time</td>
+<td><a href="/docs/pathways-swift/documentation/encode-and-decode/">The same type encodes it</a></td>
+</tr>
+<tr>
+<td>Hosts and schemes</td>
+<td>You check them</td>
+<td>The router <a href="/docs/pathways-swift/documentation/hosts-and-schemes/">rejects hosts it does not know</a></td>
+</tr>
+<tr>
+<td>Setup</td>
+<td>None</td>
+<td>A package with no third-party runtime dependencies</td>
+</tr>
+</tbody>
+</table>
+<p><a id="typed-paths"></a>
+<a id="host-aware-routing"></a>
+<a id="query-parameters"></a>
+<a id="built-for-swift-6"></a>
+<a id="built-for-swift-64"></a>
+<a id="source-tests-and-releases-stay-together"></a></p>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="/docs/pathways-swift/documentation/getting-started/">Get started</a>: add the package and route a first URL.</li>
+<li><a href="/docs/pathways-swift/documentation/typed-routes/">Typed routes</a>: how a pattern and a struct fit together.</li>
+<li><a href="/docs/pathways-swift/documentation/url-routing/">URL routing</a>: how the router chooses a handler.</li>
+<li><a href="/docs/pathways-swift/documentation/migrating-to-2/">Migrating to 2.0</a>: if your app uses Pathways 1.</li>
+</ul>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/pathways-swift/edit/main/Documentation/Site/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="next" href="/docs/pathways-swift/documentation/getting-started/"><span>Next</span>Getting started</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#when-not-to-use-it">When not to use it</a><a href="#compared-with-onopenurl-and-urlcomponents">Compared with onOpenURL and URLComponents</a><a href="#next-steps">Next steps</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="pathways-swift" data-module-name="Pathways"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>

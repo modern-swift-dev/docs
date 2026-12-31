@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="The types that a route field can have, how they appear in a URL, and what is not supported."><link rel="icon" type="image/svg+xml" href="/docs/favicon.svg"><title>Supported values and limits · Pathways · Modern Swift</title><script>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("site-color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script><link rel="stylesheet" href="/docs/_astro/BaseLayout.CZbhWM0f.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><nav class="page-shell navigation" aria-label="Main navigation"><a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a><button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button><button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu module-menu">Menu</button><div class="nav-links" id="site-menu"><a href="/docs/#modules">All modules</a><a href="/docs/pathways-swift/documentation/">Documentation</a><a href="https://github.com/modern-swift-dev/pathways-swift">GitHub <span aria-hidden="true">↗</span></a><select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>applyColorScheme();</script></div></nav></header><main id="main"><div class="page-shell docs-grid"><aside class="sidebar" id="module-menu" aria-label="Pathways documentation"><a class="module-name" href="/docs/pathways-swift/">Pathways</a><p class="sidebar-label" id="sidebar-Start">Start</p><nav aria-labelledby="sidebar-Start"><a href="/docs/pathways-swift/">Overview</a><a href="/docs/pathways-swift/documentation/getting-started/">Getting started</a></nav><p class="sidebar-label" id="sidebar-Learn">Learn</p><nav aria-labelledby="sidebar-Learn"><a href="/docs/pathways-swift/documentation/typed-routes/">Typed routes</a><a href="/docs/pathways-swift/documentation/url-routing/">URL routing</a></nav><p class="sidebar-label" id="sidebar-Guides">Guides</p><nav aria-labelledby="sidebar-Guides"><a href="/docs/pathways-swift/documentation/encode-and-decode/">Encode and decode routes</a><a href="/docs/pathways-swift/documentation/swiftui/">Open URLs in SwiftUI</a><a href="/docs/pathways-swift/documentation/query-fields/">Add query fields to a route</a><a href="/docs/pathways-swift/documentation/request-parameters/">Read query and fragment parameters</a><a href="/docs/pathways-swift/documentation/custom-scheme-urls/">Route custom-scheme URLs</a><a href="/docs/pathways-swift/documentation/hosts-and-schemes/">Choose hosts and schemes</a><a href="/docs/pathways-swift/documentation/path-routes/">Register a path without a model</a><a href="/docs/pathways-swift/documentation/fallback/">Handle URLs that no route handles</a><a href="/docs/pathways-swift/documentation/declining-urls/">Decline a URL</a><a href="/docs/pathways-swift/documentation/async-handlers/">Await work in a handler</a><a href="/docs/pathways-swift/documentation/removing-routes/">Remove routes</a><a href="/docs/pathways-swift/documentation/migrating-to-2/">Migrating to 2.0</a></nav><p class="sidebar-label" id="sidebar-Reference">Reference</p><nav aria-labelledby="sidebar-Reference"><a href="/docs/pathways-swift/documentation/supported-values/" aria-current="page">Supported values and limits</a><a href="/docs/pathways-swift/documentation/pathways/">API overview</a><a href="/docs/pathways-swift/documentation/pathways/documentation/pathways/">Pathways</a></nav></aside><article class="guide"><div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href="/docs/pathways-swift/">Pathways</a></div><details class="page-contents"><summary>On this page</summary><nav aria-label="On this page"><a href="#not-supported">Not supported</a><a href="#values-in-a-placeholder">Values in a placeholder</a></nav></details><div class="prose" data-pagefind-body data-title="Supported values and limits" data-module="Pathways" data-package="pathways-swift" data-pagefind-meta="title[data-title], module[data-module], kind:Guide" data-pagefind-filter="module[data-package]"><h1 id="supported-values-and-limits">Supported values and limits</h1>
+<p>The fields of a route can have these types, in the path and in the query.</p>
+<table tabindex="0">
+<thead>
+<tr>
+<th>Type</th>
+<th>Decodes from</th>
+<th>Encodes as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>String</code></td>
+<td>The component without its percent escapes</td>
+<td>The value with percent escapes</td>
+</tr>
+<tr>
+<td><code>Bool</code></td>
+<td><code>true</code> and <code>false</code> in any case, <code>1</code>, <code>0</code>, or a <a href="/docs/pathways-swift/documentation/query-fields/#flags">flag</a></td>
+<td><code>true</code> or <code>false</code></td>
+</tr>
+<tr>
+<td>Integers: <code>Int</code>, <code>UInt</code>, and the sized types</td>
+<td>Digits with an optional sign. A number too large for the type is rejected.</td>
+<td>Digits</td>
+</tr>
+<tr>
+<td><code>Int128</code>, <code>UInt128</code></td>
+<td>The same, on the system versions that have these types</td>
+<td>Digits</td>
+</tr>
+<tr>
+<td><code>Float</code>, <code>Double</code></td>
+<td>A number, or a spelling of infinity. A finite number too large for the type is rejected.</td>
+<td>Swift’s description of the number</td>
+</tr>
+<tr>
+<td><code>Codable</code> enum with a raw value</td>
+<td>Its raw value</td>
+<td>Its raw value</td>
+</tr>
+<tr>
+<td>Struct that encodes as one of these values, in a single-value container</td>
+<td>That value</td>
+<td>That value</td>
+</tr>
+<tr>
+<td><code>UUID</code></td>
+<td>The UUID text</td>
+<td>The uppercase UUID text</td>
+</tr>
+<tr>
+<td><code>URL</code></td>
+<td>A non-empty URL string</td>
+<td>The absolute string, with percent escapes</td>
+</tr>
+<tr>
+<td><code>Date</code></td>
+<td>ISO 8601, with a time zone, with or without a fraction of a second. Text after the date is rejected.</td>
+<td>ISO 8601 in UTC, rounded to the millisecond</td>
+</tr>
+<tr>
+<td>Optional</td>
+<td>See <a href="/docs/pathways-swift/documentation/query-fields/#optional-and-missing-values">optional and missing values</a></td>
+<td>A <code>nil</code> query field is left out</td>
+</tr>
+<tr>
+<td>Array of the types above, without optional elements</td>
+<td>Every query parameter with the name</td>
+<td>One query parameter per element</td>
+</tr>
+</tbody>
+</table>
+<p>A date that rounds to a whole second encodes without a fraction. Encoding a date outside the years 0000 through 9999 throws.</p>
+<h2 id="not-supported">Not supported</h2>
+<ul>
+<li><strong>Nested models.</strong> A field can’t be a struct with its own keys. This includes <code>Decimal</code>, which Foundation encodes as a nested model.</li>
+<li><strong>Enums with associated values.</strong></li>
+<li><strong>Arrays in a path.</strong> Only a <a href="/docs/pathways-swift/documentation/query-fields/#arrays">query field</a> can be an array.</li>
+<li><strong>Optional path segments and wildcards.</strong> A placeholder matches exactly one non-empty component.</li>
+</ul>
+<p>An unsupported field throws <a href="/docs/pathways-swift/documentation/encode-and-decode/#handle-errors"><code>PathwayError</code></a>.</p>
+<h2 id="values-in-a-placeholder">Values in a placeholder</h2>
+<p>The encoder <a href="/docs/pathways-swift/documentation/encode-and-decode/#handle-errors">throws</a> for a value that would not decode back, such as an empty one. It escapes a <code>/</code> in a value, and the router reads it back as part of the value.</p>
+</div><a class="edit-link" href="https://github.com/modern-swift-dev/pathways-swift/edit/main/Documentation/Site/documentation/supported-values/index.md">Edit this page <span aria-hidden="true">↗</span></a><nav class="previous-next" aria-label="Previous and next page"><a rel="prev" href="/docs/pathways-swift/documentation/migrating-to-2/"><span>Previous</span>Migrating to 2.0</a><a rel="next" href="/docs/pathways-swift/documentation/pathways/"><span>Next</span>API overview</a></nav></article><aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav><a href="#not-supported">Not supported</a><a href="#values-in-a-placeholder">Values in a placeholder</a></nav></aside></div></main><dialog id="site-search" class="search" aria-label="Search the documentation" data-module="pathways-swift" data-module-name="Pathways"><form method="dialog"><input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Close</button></form><p id="search-status" role="status"></p><div id="search-results"></div></dialog><footer class="site-footer"><div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all 13 modules →</a></div></footer><script type="module">for(let e of document.querySelectorAll(`figure.code`)){let t=e.querySelector(`pre code`);if(!t)continue;let n=document.createElement(`button`);n.type=`button`,n.className=`copy`,n.textContent=`Copy`;let r=document.createElement(`span`);r.className=`visually-hidden`,r.setAttribute(`role`,`status`);let i;n.addEventListener(`click`,async()=>{let e=`Copied`;try{await navigator.clipboard.writeText(t.textContent??``)}catch{e=`Copy failed`}n.textContent=e,r.textContent=e,clearTimeout(i),i=setTimeout(()=>{n.textContent=`Copy`,r.textContent=``},2e3)}),e.append(n,r)}var e=document.querySelector(`#menu-button`),t=t=>{e?.setAttribute(`aria-expanded`,String(t)),document.documentElement.classList.toggle(`menu-open`,t)};e?.addEventListener(`click`,()=>t(e.getAttribute(`aria-expanded`)!==`true`)),document.addEventListener(`keydown`,n=>{n.key===`Escape`&&e?.getAttribute(`aria-expanded`)===`true`&&(t(!1),e.focus())});var n=document.querySelector(`#site-search`),r=document.querySelector(`#search-input`),i=document.querySelector(`#search-status`),a=document.querySelector(`#search-results`),{module:o,moduleName:s}=n.dataset,c=`/docs/pagefind/pagefind.js`,l,u=()=>l??=import(c).then(async e=>(await e.options({baseUrl:`/docs/`}),e)).catch(e=>{throw l=void 0,e});async function d(e,t,n){let r=await(await u()).search(e,{filters:t});return function(e,t){let n=t.trim().toLowerCase(),r=({meta:{title:e}})=>{let t=e.toLowerCase();if(t===n)return 0;let r=t.replace(/\(.*$/,``);return r===n||r.split(`.`).at(-1)===n?1:2};return e.toSorted((e,t)=>r(e)-r(t))}(await Promise.all(r.results.slice(0,30).map(e=>e.data())),e).slice(0,n)}function f(e,t){if(!t.length)return[];let n=document.createElement(`h2`);n.textContent=e;let r=document.createElement(`ul`);for(let{url:e,excerpt:n,meta:i}of t){let t=document.createElement(`a`);t.href=e;let a=document.createElement(`strong`);a.textContent=i.title;let o=document.createElement(`span`);o.textContent=`${i.module} · ${i.kind}`;let s=document.createElement(`p`);s.innerHTML=n,t.append(a,o,s);let c=document.createElement(`li`);c.append(t),r.append(c)}return[n,r]}var p=0;async function m(){let e=r.value.trim(),t=++p;if(!e)a.replaceChildren(),i.textContent=``;else try{let[n,r]=await Promise.all([o?d(e,{module:o},8):[],d(e,o?{not:{module:o}}:{},o?8:16)]);if(t!==p)return;a.replaceChildren(...f(`In ${s}`,n),...f(o?`Other modules`:`All modules`,r));let c=n.length+r.length;i.textContent=c>1?`Top ${c} results`:c?`1 result`:`No results for “${e}”`}catch{if(t!==p)return;a.replaceChildren(),i.textContent=`Search could not load. Check your connection and try again.`}}var h=()=>{n.showModal(),r.select()},g;r.addEventListener(`input`,()=>{clearTimeout(g),g=setTimeout(m,150)}),r.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),clearTimeout(g),m().then(()=>a.querySelector(`a`)?.click()))}),document.querySelector(`#search-button`)?.addEventListener(`click`,h),n.addEventListener(`click`,e=>{e.target===n&&n.close()}),n.addEventListener(`keydown`,e=>{let t=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;if(!t)return;e.preventDefault();let n=[r,...a.querySelectorAll(`a`)];n[Math.max(0,Math.min(n.length-1,n.indexOf(document.activeElement)+t))].focus()}),document.addEventListener(`keydown`,e=>{e.key!==`/`||e.metaKey||e.ctrlKey||e.altKey||n.open||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),h())});</script></body></html>
