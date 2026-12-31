@@ -111,6 +111,13 @@ manifest declares.
 
 An overview without a level-1 heading uses the module's name as its title.
 
+## Search
+
+Assembly writes a [Pagefind](https://pagefind.app) index of the guides and of DocC's
+data files to `pagefind/` (`scripts/search.ts`). It leaves out members that a type
+inherits from another module and generated groups. A browser loads the index when a
+reader starts to search.
+
 ## Colors
 
 Guides follow the system's light or dark setting. The Auto, Light, or Dark choice in

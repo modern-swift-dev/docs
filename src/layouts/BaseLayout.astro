@@ -21,7 +21,7 @@ const { title, description, module } = Astro.props;
         try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
         if (choice !== "light" && choice !== "dark") choice = "auto";
         document.documentElement.dataset.colorScheme = choice;
-        const select = document.getElementById("color-scheme");
+        const select = document.getElementById("site-color-scheme");
         if (select) { select.value = choice; select.hidden = false; }
       }
       applyColorScheme();
@@ -34,12 +34,13 @@ const { title, description, module } = Astro.props;
     <header class="site-header">
       <nav class="page-shell navigation" aria-label="Main navigation">
         <a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a>
+        <button id="search-button" class="search-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button>
         <button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls={module ? "site-menu module-menu" : "site-menu"}>Menu</button>
         <div class="nav-links" id="site-menu">
           <a href="/docs/#modules">All modules</a>
           {module && <a href={`/docs/${module.id}/documentation/`}>Documentation</a>}
           <a href={`https://github.com/modern-swift-dev/${module?.id ?? "docs"}`}>GitHub <span aria-hidden="true">↗</span></a>
-          <select id="color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;">
+          <select id="site-color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;">
             <option value="auto">Auto</option>
             <option value="light">Light</option>
             <option value="dark">Dark</option>
@@ -49,9 +50,17 @@ const { title, description, module } = Astro.props;
       </nav>
     </header>
     <main id="main"><slot /></main>
+    <dialog id="site-search" class="search" aria-label="Search the documentation" data-module={module?.id} data-module-name={module?.name}>
+      <form method="dialog">
+        <input id="search-input" type="text" inputmode="search" enterkeyhint="search" aria-label="Search guides and API" placeholder="Search guides and API" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <button type="submit">Close</button>
+      </form>
+      <p id="search-status" role="status"></p>
+      <div id="search-results"></div>
+    </dialog>
     <footer class="site-footer">
       <div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all {modules.length} modules →</a></div>
     </footer>
-    <script>import "../scripts/copy"; import "../scripts/menu";</script>
+    <script>import "../scripts/copy"; import "../scripts/menu"; import "../scripts/search";</script>
   </body>
 </html>

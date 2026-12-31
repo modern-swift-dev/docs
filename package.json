@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "pagefind": "^1.6.0",
     "shiki": "^4.4.3"
   }
 }
