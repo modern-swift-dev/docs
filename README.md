@@ -71,6 +71,16 @@ sidebar also lists every article of the module's DocC catalogs, in the order of 
 topics: "Getting started" articles in `Start`, migration articles in `Guides`, and others
 in `Learn`.
 
+Give a code block a filename with `title`. It appears in a bar above the code:
+
+````md
+```swift title="Package.swift"
+let package = Package(name: "App")
+```
+````
+
+Every code block has a copy button, which leaves the filename out.
+
 Use normal Markdown for headings, tables, links, and fenced code. Existing
 explicit HTML anchor IDs remain supported. Site links start with
 `/docs/<module>/`.
@@ -85,7 +95,7 @@ a standalone marker in the guide:
 ```
 
 The path is relative to the module checkout. Preparation renders the current
-Swift file as a code block. An included `.md` file is rendered as Markdown,
+Swift file as a code block with the file's name. An included `.md` file is rendered as Markdown,
 allowing an existing tutorial such as `docs/api-generation.md` to remain the
 canonical source. Includes are expanded once; nested include markers are not
 processed. Preparation never edits module Markdown.

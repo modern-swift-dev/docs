@@ -1,6 +1,6 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
-import { codeTheme } from "./src/data/code.ts";
+import { codeFigure, codeTheme } from "./src/data/code.ts";
 
 export default defineConfig({
   site: "https://modern-swift-dev.github.io",
@@ -10,6 +10,6 @@ export default defineConfig({
   redirects: {
     "/swift-snapshot-testing/api/customdump/documentation/customdump": "/docs/swift-snapshot-testing/api/moderncustomdump/documentation/moderncustomdump/",
   },
-  markdown: { shikiConfig: { theme: codeTheme } },
+  markdown: { shikiConfig: { theme: codeTheme, transformers: [codeFigure] } },
   vite: { plugins: [tailwindcss()] },
 });

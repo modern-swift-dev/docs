@@ -1,6 +1,6 @@
 ---
 import { Code } from "astro:components";
-import { codeTheme } from "../data/code";
+import { codeFigure, codeTheme } from "../data/code";
 import type { ModuleFacts } from "../data/facts";
 import type { DocumentationModule } from "../data/modules";
 
@@ -18,5 +18,5 @@ const dependency = `.package(\n    url: "https://github.com/modern-swift-dev/${m
     {facts.systems.map((system) => <li>{system}</li>)}
     {facts.license && <li>{facts.license} license</li>}
   </ul>
-  <figure class="code"><figcaption>Package.swift</figcaption><Code code={dependency} lang="swift" theme={codeTheme} /></figure>
+  <Code code={dependency} lang="swift" theme={codeTheme} meta={'title="Package.swift"'} transformers={[codeFigure]} />
 </header>

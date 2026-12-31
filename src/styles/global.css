@@ -83,7 +83,7 @@ body { margin: 0; font-family: var(--font-sans); }
 .facts a { color: var(--color-sky-ink); }
 figure.code { position: relative; margin: 1.3rem 0; border: 1px solid #1e293b; border-radius: .8rem; background: #0d1117; overflow: hidden; }
 figure.code figcaption { min-height: 2.5rem; padding: .6rem 5.5rem .6rem 1.3rem; border-bottom: 1px solid #30363d; color: #c9d1d9; font-size: .75rem; line-height: 1.6; }
-figure.code pre { margin: 0; padding: 1.1rem 1.3rem; font-size: .8rem; line-height: 1.7; }
+figure.code pre { overflow-x: auto; padding: 1.1rem 1.3rem; font-size: .8rem; line-height: 1.7; }
 .copy { position: absolute; top: .45rem; right: .6rem; padding: .2rem .65rem; border: 1px solid #30363d; border-radius: .4rem; background: #161b22; color: #c9d1d9; font-size: .75rem; line-height: 1.4; cursor: pointer; }
 .copy:hover { background: #30363d; }
 .copy:focus-visible { outline: 3px solid #38bdf8; outline-offset: 1px; }
@@ -99,7 +99,6 @@ figure.code pre { margin: 0; padding: 1.1rem 1.3rem; font-size: .8rem; line-heig
 .prose ul, .prose ol { margin: 1rem 0; padding-left: 1.5rem; color: var(--color-muted); }
 .prose ul { list-style: disc; } .prose ol { list-style: decimal; }
 .prose li { margin: .4rem 0; }
-.prose pre { overflow-x: auto; border: 1px solid #1e293b; border-radius: .8rem; padding: 1.3rem; margin: 1.3rem 0; font-size: .8rem; line-height: 1.7; background: #0f172a; color: #e2e8f0; }
 .prose code { font-family: ui-monospace,SFMono-Regular,Menlo,monospace; }
 .prose :not(pre) > code { color: var(--color-selected-ink); background: light-dark(#e0f2fe80, #0c3a5580); border-radius: .25rem; padding: .1rem .3rem; font-size: .85em; }
 .prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1.5rem 0; font-size: .85rem; }

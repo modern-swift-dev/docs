@@ -1,5 +1,5 @@
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { dirname, extname, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, relative, resolve, sep } from "node:path";
 import { modules } from "../src/data/modules.ts";
 import { moduleFacts } from "./facts.ts";
 import { buildRoot, sourceRoot } from "./paths.ts";
@@ -36,7 +36,7 @@ for (const module of selected) {
       const sample = await readFile(file, "utf8");
       const included = extname(file) === ".md"
         ? sample.trimEnd()
-        : `\`\`\`\`swift\n${sample.trimEnd()}\n\`\`\`\``;
+        : `\`\`\`\`swift title="${basename(file)}"\n${sample.trimEnd()}\n\`\`\`\``;
       content = content.replace(match[0], () => `\n\n${included}\n\n`);
     }
     content = content.replace(/\{\{(version|releaseDate|releaseURL|releaseNotes)\}\}/g, (_match, key: keyof typeof release) => release[key]);
