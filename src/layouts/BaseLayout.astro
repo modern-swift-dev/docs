@@ -34,7 +34,8 @@ const { title, description, module } = Astro.props;
     <header class="site-header">
       <nav class="page-shell navigation" aria-label="Main navigation">
         <a class="brand" href="/docs/"><span class="brand-mark" aria-hidden="true">M</span>Modern Swift<span class="brand-caption">Documentation</span></a>
-        <div class="nav-links">
+        <button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls={module ? "site-menu module-menu" : "site-menu"}>Menu</button>
+        <div class="nav-links" id="site-menu">
           <a href="/docs/#modules">All modules</a>
           {module && <a href={`/docs/${module.id}/documentation/`}>Documentation</a>}
           <a href={`https://github.com/modern-swift-dev/${module?.id ?? "docs"}`}>GitHub <span aria-hidden="true">↗</span></a>
@@ -51,6 +52,6 @@ const { title, description, module } = Astro.props;
     <footer class="site-footer">
       <div class="page-shell footer-content"><p>Modern Swift · Libraries for thoughtful application code.</p><a href="/docs/">Explore all {modules.length} modules →</a></div>
     </footer>
-    <script>import "../scripts/copy";</script>
+    <script>import "../scripts/copy"; import "../scripts/menu";</script>
   </body>
 </html>

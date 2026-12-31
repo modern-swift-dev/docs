@@ -2,6 +2,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, relative, resolve, sep } from "node:path";
 import { modules } from "../src/data/modules.ts";
 import { moduleFacts } from "./facts.ts";
+import { sourceOfGuide } from "./guides.ts";
 import { buildRoot, sourceRoot } from "./paths.ts";
 import { releaseFor } from "./release.ts";
 
@@ -40,6 +41,8 @@ for (const module of selected) {
       content = content.replace(match[0], () => `\n\n${included}\n\n`);
     }
     content = content.replace(/\{\{(version|releaseDate|releaseURL|releaseNotes)\}\}/g, (_match, key: keyof typeof release) => release[key]);
+    const editable = sourceOfGuide(document.text, relative(source, document.path));
+    content = content.replace(/^---\n/, () => `---\nsource: ${JSON.stringify(editable)}\n`);
     const path = resolve(destination, relative(guides, document.path));
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, content);

@@ -15,6 +15,8 @@ const guides = defineCollection({
     description: z.string(),
     group: z.enum(sidebarGroups).optional(),
     order: z.number().optional(),
+    /** The file to edit, in the module's repository. Content preparation adds it. */
+    source: z.string(),
   }).strict(),
 });
 

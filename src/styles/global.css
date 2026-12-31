@@ -72,9 +72,21 @@ body { margin: 0; font-family: var(--font-sans); }
 .sidebar > :not(nav) { margin-left: .65rem; }
 .sidebar nav a { padding: .35rem .65rem; border-radius: .5rem; display: flex; justify-content: space-between; gap: .5rem; line-height: 1.5; }
 .sidebar a[aria-current=page] { background: var(--color-selected); color: var(--color-selected-ink); font-weight: 600; }
-.source-link { display: block; border-top: 1px solid var(--color-line); padding-top: 1.1rem; margin-top: 1.7rem; color: var(--color-muted); font-size: .75rem; }
 .on-this-page .sidebar-label { margin-top: 0; }
 .on-this-page a { display: block; color: var(--color-muted); font-size: .75rem; line-height: 1.5; padding: .4rem 0; }
+.page-contents { display: none; margin-bottom: 1.75rem; border: 1px solid var(--color-line); border-radius: .75rem; background: var(--color-raised); font-size: .85rem; }
+.page-contents summary { padding: .65rem 1rem; font-weight: 600; cursor: pointer; }
+.page-contents summary:focus-visible, .menu-button:focus-visible { outline: 3px solid light-dark(#0284c7, #38bdf8); outline-offset: 2px; border-radius: .5rem; }
+.page-contents nav { display: grid; padding: 0 1rem .65rem; }
+.page-contents a { padding: .35rem 0; color: var(--color-muted); text-decoration: none; }
+.edit-link { display: inline-block; margin-top: 3rem; color: var(--color-muted); font-size: .8rem; text-decoration: none; }
+.edit-link:hover { color: var(--color-sky-ink); }
+.previous-next { display: flex; gap: 1rem; margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--color-line); }
+.previous-next a { flex: 0 1 50%; padding: .8rem 1rem; border: 1px solid var(--color-line); border-radius: .75rem; background: var(--color-raised); font-size: .9rem; font-weight: 600; text-decoration: none; }
+.previous-next a:hover { border-color: light-dark(#7dd3fc, #0369a1); }
+.previous-next a[rel=next] { margin-left: auto; text-align: right; }
+.previous-next span { display: block; color: var(--color-muted); font-size: .75rem; font-weight: 400; }
+.menu-button { display: none; padding: .35rem .8rem; border: 1px solid var(--color-line); border-radius: .5rem; background: var(--color-raised); font-size: .85rem; cursor: pointer; }
 .module-header { padding-bottom: 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--color-line); }
 .module-title { font-size: clamp(2rem,3vw,3.1rem); font-weight: 750; line-height: 1.15; letter-spacing: -.045em; margin: .8rem 0 .75rem; }
 .module-summary { color: var(--color-muted); font-size: 1.1rem; line-height: 1.7; }
@@ -108,6 +120,8 @@ figure.code pre { overflow-x: auto; padding: 1.1rem 1.3rem; font-size: .8rem; li
 .prose img { max-width: 100%; height: auto; border-radius: .5rem; }
 .prose hr { margin: 2rem 0; border: 0; border-top: 1px solid var(--color-line); }
 .skip-link { position: absolute; left: -9999px; } .skip-link:focus { left: 1rem; top: 1rem; z-index: 10; background: var(--color-raised); padding: 1rem; }
-@media(max-width:1100px) { .docs-grid { grid-template-columns: 12rem minmax(0,1fr); gap: 2rem; } .on-this-page { display: none; } }
+@media(max-width:1100px) { .docs-grid { grid-template-columns: 12rem minmax(0,1fr); gap: 2rem; } .on-this-page { display: none; } .page-contents { display: block; } }
 @media(max-width:800px) { .module-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .brand-caption { display: none; } .section-heading { display: block; } .section-heading > p { margin-top: 1rem; } }
-@media(max-width:600px) { .navigation { flex-wrap: wrap; padding-top: 1rem; padding-bottom: 1rem; gap: 1rem; } .nav-links { gap: 1rem; } .hero-content { padding-top: 3.5rem; padding-bottom: 3.5rem; } .module-grid { grid-template-columns: 1fr; } .docs-grid { display: block; padding-top: 1.5rem; } .sidebar { position: static; max-height: none; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--color-line); } .sidebar nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; } .sidebar-label { margin-top: 1rem; } .source-link { display: none; } .footer-content { flex-direction: column; } }
+@media(max-width:600px) { .navigation { flex-wrap: wrap; min-height: 0; padding-top: .75rem; padding-bottom: .75rem; gap: .75rem; } .menu-button { display: block; } .nav-links { width: 100%; flex-direction: column; align-items: start; gap: 1rem; padding: .5rem 0; } html:not(.menu-open) :is(.nav-links, .sidebar) { display: none; } .hero-content { padding-top: 3.5rem; padding-bottom: 3.5rem; } .module-grid { grid-template-columns: 1fr; } .docs-grid { display: block; padding-top: 1.5rem; } .sidebar { position: static; max-height: none; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--color-line); } .sidebar-label { margin-top: 1rem; } .footer-content { flex-direction: column; } }
+/* Without scripts, the menu can't open, so it always shows. */
+@media(scripting:none) and (max-width:600px) { .menu-button { display: none; } html:not(.menu-open) .nav-links { display: flex; } html:not(.menu-open) .sidebar { display: block; } }

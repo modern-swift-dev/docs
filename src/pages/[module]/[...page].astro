@@ -25,23 +25,31 @@ const guides = (await getCollection("guides"))
   .filter((guide) => guide.id.startsWith(`${module.id}/`))
   .map((guide) => ({ id: guide.id, ...guide.data }));
 const navigation = navigationFor(module, guides, await articlesOf(module));
+const position = navigation.findIndex((item) => item.url === guideURL(entry.id));
+const [previous, next] = [navigation[position - 1], navigation[position + 1]];
+const sections = headings.filter((heading) => heading.depth === 2);
 const title = entry.id === `${module.id}/index` ? "Overview" : shortTitle(entry.data.title, module);
 ---
 <BaseLayout title={`${title} · ${module.name}`} description={entry.data.description} module={module}>
   <div class="page-shell docs-grid">
-    <aside class="sidebar" aria-label={`${module.name} documentation`}>
+    <aside class="sidebar" id="module-menu" aria-label={`${module.name} documentation`}>
       <a class="module-name" href={`/docs/${module.id}/`}>{module.name}</a>
       {sidebarGroups.map((group) => ({ group, items: navigation.filter((item) => item.group === group) })).filter(({ items }) => items.length).map(({ group, items }) => <>
         <p class="sidebar-label" id={`sidebar-${group}`}>{group}</p>
         <nav aria-labelledby={`sidebar-${group}`}>{items.map((item) => <a href={item.url} aria-current={item.url === guideURL(entry.id) ? "page" : undefined}>{item.label}</a>)}</nav>
       </>)}
-      <a class="source-link" href={`https://github.com/modern-swift-dev/${module.id}/tree/main/Documentation/Site`}>View guide sources ↗</a>
     </aside>
     <article class="guide">
       <div class="breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><a href={`/docs/${module.id}/`}>{module.name}</a></div>
       {facts && <ModuleHeader module={module} facts={facts} heading={headings.some((heading) => heading.depth === 1) ? "p" : "h1"} />}
+      {sections.length > 0 && <details class="page-contents"><summary>On this page</summary><nav aria-label="On this page">{sections.map((heading) => <a href={`#${heading.slug}`}>{heading.text}</a>)}</nav></details>}
       <div class="prose"><Content /></div>
+      <a class="edit-link" href={`https://github.com/modern-swift-dev/${module.id}/edit/main/${entry.data.source}`}>Edit this page <span aria-hidden="true">↗</span></a>
+      <nav class="previous-next" aria-label="Previous and next page">
+        {previous && <a rel="prev" href={previous.url}><span>Previous</span>{previous.label}</a>}
+        {next && <a rel="next" href={next.url}><span>Next</span>{next.label}</a>}
+      </nav>
     </article>
-    {headings.some((heading) => heading.depth === 2) && <aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav>{headings.filter((heading) => heading.depth === 2).map((heading) => <a href={`#${heading.slug}`}>{heading.text}</a>)}</nav></aside>}
+    {sections.length > 0 && <aside class="on-this-page" aria-label="On this page"><p class="sidebar-label">On this page</p><nav>{sections.map((heading) => <a href={`#${heading.slug}`}>{heading.text}</a>)}</nav></aside>}
   </div>
 </BaseLayout>
