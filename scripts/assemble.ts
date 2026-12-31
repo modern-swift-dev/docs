@@ -1,6 +1,6 @@
 import { access, cp, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { modules } from "../src/data/modules.ts";
+import { apiURL, modules } from "../src/data/modules.ts";
 import { buildRoot } from "./paths.ts";
 
 await access(resolve(buildRoot, "guides/index.html"));
@@ -14,6 +14,13 @@ for (const module of modules) {
 const staging = await mkdtemp(resolve(buildRoot, "site-"));
 try {
   for (const module of modules) await cp(resolve(buildRoot, "api", module.id), resolve(staging, module.id), { recursive: true });
+  // The start page of a DocC archive has no content, so it leads to the reference.
+  for (const module of modules.filter((module) => module.mode === "separate")) {
+    for (const api of module.api) {
+      const url = apiURL(module, api);
+      await writeFile(resolve(staging, module.id, api.path, "index.html"), `<!doctype html><title>Redirecting to ${api.target}</title><meta http-equiv="refresh" content="0;url=${url}"><meta name="robots" content="noindex"><link rel="canonical" href="https://modern-swift-dev.github.io${url}"><a href="${url}">${api.target} API reference</a>\n`);
+    }
+  }
   // Guides replace only intentional landing pages, including Pathways' API overview.
   await cp(resolve(buildRoot, "guides"), staging, { recursive: true });
   await writeFile(resolve(staging, ".nojekyll"), "");
