@@ -13,6 +13,21 @@ const { title, description, module } = Astro.props;
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/docs/favicon.svg" />
     <title>{title} · Modern Swift</title>
+    <script is:inline>
+      // DocC pages keep the reader's choice under this key, so it applies to the guides and the API reference.
+      const colorSchemeKey = "developer.setting.preferredColorScheme";
+      function applyColorScheme() {
+        let choice = null;
+        try { choice = localStorage.getItem(colorSchemeKey); } catch { /* Storage can be turned off. */ }
+        if (choice !== "light" && choice !== "dark") choice = "auto";
+        document.documentElement.dataset.colorScheme = choice;
+        const select = document.getElementById("color-scheme");
+        if (select) { select.value = choice; select.hidden = false; }
+      }
+      applyColorScheme();
+      // Back can restore this page as it was before the choice changed on another page.
+      addEventListener("pageshow", applyColorScheme);
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -23,6 +38,12 @@ const { title, description, module } = Astro.props;
           <a href="/docs/#modules">All modules</a>
           {module && <a href={`/docs/${module.id}/documentation/`}>Documentation</a>}
           <a href={`https://github.com/modern-swift-dev/${module?.id ?? "docs"}`}>GitHub <span aria-hidden="true">↗</span></a>
+          <select id="color-scheme" class="color-scheme" aria-label="Color scheme" hidden onchange="try { localStorage.setItem(colorSchemeKey, this.value); } catch {} document.documentElement.dataset.colorScheme = this.value;">
+            <option value="auto">Auto</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+          <script is:inline>applyColorScheme();</script>
         </div>
       </nav>
     </header>

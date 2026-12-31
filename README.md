@@ -101,6 +101,13 @@ manifest declares.
 
 An overview without a level-1 heading uses the module's name as its title.
 
+## Colors
+
+Guides follow the system's light or dark setting. The Auto, Light, or Dark choice in
+the header is kept under the key that DocC uses, so it also applies to the API
+references. Each color in `global.css` states both values with `light-dark()`. Code
+blocks are dark in both.
+
 ## Website ownership
 
 - `astro.config.mjs`, `package.json`, and `package-lock.json`: the sole Astro setup.
